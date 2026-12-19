@@ -4,26 +4,10 @@
 // - No boxes, borders, blur or glow: hierarchy comes from brightness and size alone.
 // - One accent (lime, or the Obsidiana theme's colour) marks what is focused; the open shelf is white.
 // - Motion only answers the player's input.
-import { findClassModule } from "@decky/ui";
-import { safe } from "../safe";
-
-// Steam's top bar (clock, battery, search, avatar) gets a black veil, solid under Obsidiana. While the
-// home is on screen the veil goes, so the art runs to the top edge and the icons sit on it.
-let header: string | null = null;
-export function headerCss(): string {
-  if (header === null) {
-    const cls = safe(
-      () => (findClassModule((m: any) => m.Header && m.BatteryIcon && m.CurrentUserAvatar) as any)?.Header,
-      "",
-    );
-    header = cls
-      ? `html[data-vh-home] .${cls}::before { background: transparent !important; backdrop-filter: none !important; }`
-      : "";
-  }
-  return header;
-}
+import { topBar, topSearch } from "../topBar";
 
 export const homeCss = `
+html[data-vh-home] ${topBar}::before { background: transparent !important; backdrop-filter: none !important; }
 .vh-root {
   /* Follows the Obsidiana theme's colour when it is installed; lime on its own. */
   --vh-accent: var(--obs-accent, #B8F35A);
@@ -413,5 +397,5 @@ export const homeCss = `
 }
 /* Steam's top bar keeps an empty, clickable strip across its middle, over the friends corner: the
    pointer must reach the corner through it. */
-html[data-vh-home] [class*="_2a1-sPpExCp24Q8dfImB0a"]:empty { pointer-events: none; }
+html[data-vh-home] ${topSearch}:empty:not(:focus):not(.gpfocus) { pointer-events: none; }
 `;

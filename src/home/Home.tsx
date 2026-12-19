@@ -25,7 +25,8 @@ import {
   setStatus,
   statusOptions,
 } from "./data";
-import { homeCss, headerCss } from "./styles";
+import { homeCss } from "./styles";
+import { topButton, topSearch } from "../topBar";
 import { useAddons } from "../addons";
 import { useSettings } from "../settings";
 import { AchievementCount, DAY, Medal, loadCount, medal, runningAppIds, savedCount } from "../data";
@@ -190,7 +191,7 @@ const Friends = memo(function Friends() {
       if (e?.detail?.button !== GamepadButton.DIR_LEFT) return;
       const corner = dot.current?.closest<HTMLElement>(".vh-friends");
       const target = e.target as Element | null;
-      const btn = target?.closest?.('[class*="2HnVd7wV6yVaTiXfrBe3gq"], input[type="search"]');
+      const btn = target?.closest?.(topButton + ", " + topSearch);
       if (!corner || !btn || firstTopBarButton(corner) !== btn) return;
       // With something typed in the search, left moves along the text.
       if ((btn as HTMLInputElement).value) return;
@@ -267,12 +268,12 @@ const Friends = memo(function Friends() {
 // Where Steam's top bar starts: its search (the magnifying glass, a folded search box), or the
 // leftmost shown button (notifications…) to the right of `from` when there is no search.
 function firstTopBarButton(from: Element): HTMLElement | null {
-  const search = from.ownerDocument.querySelector<HTMLElement>('[class*="17M8gvakqjyaw_cLo6ntdl"] input[type="search"]');
+  const search = from.ownerDocument.querySelector<HTMLElement>(topSearch);
   if (search && search.getBoundingClientRect().width > 0) return search;
   const edge = from.getBoundingClientRect().right;
   let best: HTMLElement | null = null;
   let bestX = Infinity;
-  from.ownerDocument.querySelectorAll<HTMLElement>('[class*="2HnVd7wV6yVaTiXfrBe3gq"]').forEach((el) => {
+  from.ownerDocument.querySelectorAll<HTMLElement>(topButton).forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.left >= edge - 1 && r.left < bestX) {
       best = el;
@@ -661,7 +662,7 @@ export function Home() {
 
   return (
     <Focusable className="vh-root" flow-children="column" onButtonDown={onButtonDown}>
-      <style>{homeCss + headerCss()}</style>
+      <style>{homeCss}</style>
       <Friends />
 
       <div className="vh-stage" aria-hidden="true">

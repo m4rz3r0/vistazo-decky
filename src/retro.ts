@@ -1,4 +1,4 @@
-import { appDetailsClasses } from "@decky/ui";
+import { appDetailsClasses, focusRingClasses } from "@decky/ui";
 import { medal } from "./data";
 import { locale, num, t } from "./i18n";
 import { isUnloaded } from "./lifecycle";
@@ -437,7 +437,7 @@ const css = () => `${pageCss()}
 [data-vz-sheet] .romm-tab-content .romm-cheevo-points-locked { color: rgba(255, 255, 255, 0.55) !important; }
 /* Steam draws its own ring as a separate layer over the whole window, so it can run past the
    sheet: off while a sheet is open (the rows inside draw theirs, see above). */
-:root[data-vz-sheet-open] [class*="1wPplsegQqCoe06wXPhzKT"] { display: none !important; }
+:root[data-vz-sheet-open] .${CSS.escape(focusRingClasses?.FocusRing || "_1wPplsegQqCoe06wXPhzKT")} { display: none !important; }
 [data-vz-sheet] .romm-tab-content .romm-panel-section-title,
 [data-vz-sheet] .romm-tab-content .romm-cheevo-section-title {
   font-size: 14px !important; font-weight: 600 !important; color: rgba(255, 255, 255, 0.55) !important;
@@ -849,6 +849,7 @@ function clear(doc: Document | undefined, keep = false) {
 
 // Looks at the page a few times a second: Tender draws its row when it is ready, and may draw it
 // again. Cheap when there is nothing to do (two lookups).
+let decorated: Document | null = null;
 function sync() {
   const win = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance, null as any);
   const doc: Document | undefined = win?.BrowserWindow?.document;
@@ -866,8 +867,15 @@ function sync() {
   const root = doc.documentElement;
   if (!row || !row.parentElement) {
     if (!root.hasAttribute(ON)) root.setAttribute(ON, "");
-    return clear(doc, true);
+    // Clear once on exit. Repeated idle ticks used to scan the entire library
+    // for leftover controls, even before a Tender page had ever been opened.
+    if (decorated === doc) {
+      clear(doc, true);
+      decorated = null;
+    }
+    return;
   }
+  decorated = doc;
   shownApp = appid;
   if (!cache.has(appid)) {
     cache.set(appid, null);
@@ -1039,6 +1047,7 @@ export function watchRetroPages(): () => void {
     observer?.disconnect();
     observer = null;
     watched = null;
+    decorated = null;
     tickNow = () => {};
     clear(safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance.BrowserWindow.document, undefined as any));
   };

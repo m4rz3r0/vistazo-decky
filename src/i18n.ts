@@ -83,6 +83,7 @@ const es = {
   invisible: "Invisible",
   offline: "Desconectado",
   // Settings
+  librarySettings: "Inicio y fichas",
   homeSection: "Inicio",
   pageSection: "Fichas de juegos",
   aOpensPageLabel: "Intercambiar A y X",
@@ -231,6 +232,7 @@ const en: typeof es = {
   doNotDisturb: "Do not disturb",
   invisible: "Invisible",
   offline: "Offline",
+  librarySettings: "Home and games",
   homeSection: "Home",
   pageSection: "Game pages",
   aOpensPageLabel: "Swap A and X",

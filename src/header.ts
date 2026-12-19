@@ -1,4 +1,4 @@
-import { findClassModule } from "@decky/ui";
+import { topAvatar } from "./topBar";
 import { safe } from "./safe";
 import { Avatar, onSettings, settings } from "./settings";
 
@@ -9,16 +9,10 @@ declare const SteamUIStore: any;
 
 const STYLE = "vistazo-header";
 
-let holder: string | null = null;
+
 function css(shape: Avatar): string {
   if (shape === "steam") return "";
-  if (holder === null)
-    holder = safe(
-      () => (findClassModule((m: any) => m.Header && m.BatteryIcon && m.CurrentUserAvatar) as any)?.CurrentUserAvatar ?? "",
-      "",
-    );
-  if (!holder) return ""; // Steam's top bar changed: it stays as it is
-  const me = `.${holder}`;
+  const me = topAvatar;
   // The square frame some profiles wear covers the corners, so it steps aside in both shapes.
   // Steam shows that edge with a rule of its own that outweighs a plain one.
   const status = `${me} .avatarHolder .avatarStatus.avatarStatus`;
@@ -41,10 +35,23 @@ ${me} .avatarHolder:is(.away, .awayOrSnooze, .snooze) .avatarStatus.avatarStatus
 ${me} .avatarHolder.offline .avatarStatus.avatarStatus { background-color: #8a8a8a !important; }`;
 }
 
-function apply() {
-  const doc: Document | undefined = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
-  if (!doc?.head) return;
-  const wanted = css(settings().avatar);
+declare const FocusNavController: any;
+
+// In game, Steam draws its own copy of the header in the quick access window.
+// Reuse the navigation tree instead of observing mutations in every window.
+function documents(): Set<Document> {
+  const docs = new Set<Document>();
+  const main = safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document, undefined);
+  if (main?.head) docs.add(main);
+  const trees = safe(() => FocusNavController.m_ActiveContext?.m_rgGamepadNavigationTrees, []);
+  for (const tree of trees ?? []) {
+    const doc = tree.m_Root?.m_element?.ownerDocument;
+    if (doc?.head && doc.title.startsWith("QuickAccess")) docs.add(doc);
+  }
+  return docs;
+}
+
+function applyTo(doc: Document, wanted: string) {
   let style = doc.getElementById(STYLE);
   if (!wanted) {
     style?.remove();
@@ -61,12 +68,22 @@ function apply() {
 // Keeps the rules in Steam's window (it may not be there yet at start, and is made again after
 // leaving desktop mode); returns what takes them away when Vistazo unloads.
 export function watchHeader(): () => void {
+  const installed = new Set<Document>();
+  const apply = () => {
+    const wanted = css(settings().avatar);
+    for (const doc of installed) {
+      if (!doc.defaultView || doc.defaultView.closed) installed.delete(doc);
+    }
+    for (const doc of documents()) installed.add(doc);
+    for (const doc of installed) applyTo(doc, wanted);
+  };
   apply();
   const stop = onSettings(apply);
   const again = window.setInterval(apply, 4000);
   return () => {
     stop();
     window.clearInterval(again);
-    safe(() => SteamUIStore.WindowStore.GamepadUIMainWindowInstance?.BrowserWindow?.document?.getElementById(STYLE)?.remove(), undefined);
+    for (const doc of installed) applyTo(doc, "");
+    installed.clear();
   };
 }

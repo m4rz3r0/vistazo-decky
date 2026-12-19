@@ -1,8 +1,9 @@
 import { t } from "./i18n";
 import { ButtonItem, DropdownItem, Field, Focusable, PanelSection, PanelSectionRow, ToggleField } from "@decky/ui";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { OfferState, installAddon, readAddonList, useAddonList } from "./addonList";
 import { allAddons, useAddons } from "./addons";
+import { navFocus } from "./focus";
 import { Guard } from "./Guard";
 import { AVATARS, Settings, setSetting, useSettings } from "./settings";
 import { availableShelves } from "./home/data";
@@ -21,6 +22,9 @@ export function SettingsPanel() {
   const s = useSettings();
   useAddons(); // their shelves come and go
   const theme = useTheme();
+  const update = useUpdate();
+  const shelves = availableShelves();
+  const shelvesOn = shelves.filter((x) => s.shelves.includes(x.id)).length;
   // A setting that depends on another says why it is off instead of its usual line.
   const toggle = (key: Flag, label: string, description: string, blockedBy?: string) => (
     <PanelSectionRow>
@@ -38,11 +42,14 @@ export function SettingsPanel() {
       <PanelSection title={t.homeSection}>
         {toggle("aOpensPage", t.aOpensPageLabel, t.aOpensPageDesc)}
       </PanelSection>
+      <PanelSection title={t.pageSection}>
+        {toggle("protondb", t.protonLabel, t.protonDesc)}
+      </PanelSection>
       <PanelSection title={t.shelvesSection}>
-        {availableShelves().map((shelf) => {
+        {shelves.map((shelf) => {
           const on = s.shelves.includes(shelf.id);
           // The last shelf on stays on: the home always has one to show.
-          const blockedBy = on && s.shelves.length <= 1 ? t.lastShelf : undefined;
+          const blockedBy = on && shelvesOn <= 1 ? t.lastShelf : undefined;
           return (
             <PanelSectionRow key={shelf.id}>
               <ToggleField
@@ -65,7 +72,7 @@ export function SettingsPanel() {
   );
   const look = (
     <>
-      <ThemeSection />
+      <ThemeSection status={theme} />
       <PanelSection title={t.topBarSection}>
         <PanelSectionRow>
           <DropdownItem
@@ -83,7 +90,21 @@ export function SettingsPanel() {
   // The settings are a short menu of groups, each opening its own few settings: nothing to scroll
   // through to find one. Each row says in a few words how that group stands now.
   const [group, setGroup] = useState<string | null>(lastGroup);
+  const previous = useRef<string | null>(null);
+  const target = useRef<HTMLDivElement>(null);
+  const moving = useRef(false);
+  useLayoutEffect(() => {
+    if (!moving.current) return;
+    moving.current = false;
+    const el = target.current;
+    const view = el?.ownerDocument.defaultView;
+    if (!view) return;
+    const frame = view.requestAnimationFrame(() => navFocus(el));
+    return () => view.cancelAnimationFrame(frame);
+  }, [group]);
   const open = (g: string | null) => {
+    moving.current = true;
+    if (g) previous.current = g;
     lastGroup = g;
     setGroup(g);
   };
@@ -91,7 +112,12 @@ export function SettingsPanel() {
   const addon = group?.startsWith("addon:") ? addons.find((a) => `addon:${a.id}` === group) : undefined;
   const AddonRows = addon?.Settings;
   const body =
-    group === "home" ? home : group === "look" ? look : group === "addons" ? <AddonList /> : addon && AddonRows ? (
+    group === "home" ? home : group === "look" ? look : group === "addons" ? (
+      <>
+        <PanelSection title={t.updateSection}><UpdateRows /></PanelSection>
+        <AddonList />
+      </>
+    ) : addon && AddonRows ? (
       <Guard name={`add-on ${addon.id}`}>
         <AddonRows />
       </Guard>
@@ -101,19 +127,21 @@ export function SettingsPanel() {
       <Focusable onCancelButton={() => open(null)}>
         <PanelSection>
           <PanelSectionRow>
-            <Field focusable highlightOnFocus onActivate={() => open(null)} onClick={() => open(null)} label={`‹  ${t.settingsBack}`} bottomSeparator="none" />
+            <Field ref={target} focusable highlightOnFocus onActivate={() => open(null)} onClick={() => open(null)} className="vz-setting" label={`‹  ${t.settingsBack}`} bottomSeparator="none" />
           </PanelSectionRow>
         </PanelSection>
         {body}
       </Focusable>
     );
-  const shelvesOn = availableShelves().filter((x) => s.shelves.includes(x.id)).length;
+
   const obsidiana = theme?.loader && theme.theme?.enabled ? `Obsidiana · ${t.colorNames[theme.theme.color] ?? ""}` : "";
   const lookBits = obsidiana || t.avatarNames[s.avatar];
   const row = (g: string, label: string, summary: string) => (
     <PanelSectionRow key={g}>
       <Field
         focusable
+        ref={previous.current === g ? target : undefined}
+        className="vz-setting"
         highlightOnFocus
         onActivate={() => open(g)}
         onClick={() => open(g)}
@@ -125,22 +153,22 @@ export function SettingsPanel() {
       </Field>
     </PanelSectionRow>
   );
-  // Most used first: the home and its look, the one choice on game pages, the add-ons, the version.
+  // Keep the main panel within the Deck's height. Opening management is the only
+  // action that needs the remote add-on catalogue.
   return (
     <>
       <PanelSection>
-        {row("home", t.homeSection, t.shelvesCount(shelvesOn))}
+        {row("home", t.librarySettings, t.shelvesCount(shelvesOn))}
         {row("look", t.lookSection, lookBits)}
       </PanelSection>
-      <PanelSection title={t.pageSection}>
-        {toggle("protondb", t.protonLabel, t.protonDesc)}
-      </PanelSection>
-      <PanelSection title={t.addonsSection}>
-        {addons.map((a) => row(`addon:${a.id}`, a.name, ""))}
-        {row("addons", t.addonsManage, t.addonsCount(addons.length))}
-      </PanelSection>
-      <PanelSection title={t.updateSection}>
-        <UpdateRows />
+      {addons.length > 0 && (
+        <PanelSection title={t.addonsSection}>
+          {addons.map((a) => row(`addon:${a.id}`, a.name, ""))}
+        </PanelSection>
+      )}
+      <PanelSection>
+        {row("addons", t.addonsManage, update.available && update.latest
+          ? t.updateFound(update.latest.version) : t.versionLine(update.current))}
       </PanelSection>
     </>
   );
@@ -162,7 +190,11 @@ function AddonList() {
           </ButtonItem>
         </PanelSectionRow>
       </PanelSection>
-    ) : null;
+    ) : (
+      <PanelSection title={t.addonsSection}>
+        <PanelSectionRow><Field label={t.ownAsking} /></PanelSectionRow>
+      </PanelSection>
+    );
   return (
     <PanelSection title={t.addonsSection}>
       {offers.map((o) => (
@@ -225,8 +257,7 @@ function UpdateRows() {
 }
 
 // The Obsidiana theme, applied by CSS Loader. Its three options only show while it is on.
-function ThemeSection() {
-  const status = useTheme();
+function ThemeSection({ status }: { status: ReturnType<typeof useTheme> }) {
   if (!status) return null;
   const theme = status.loader ? status.theme : null;
   const blockedBy = !status.loader ? t.needsLoader : !theme ? t.themeMissing : undefined;

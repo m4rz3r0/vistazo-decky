@@ -205,23 +205,12 @@ function afterBody(props: any, out: any) {
   const idx = children.findIndex(
     (c: any) => c && findInReactTree(c, isTabsHost),
   );
-  // Steam's tabs (activity, "Your stuff"…) give way to the panel: the page is one screen with what
-  // matters on it and nothing below to scroll to. Kept inside a switch, so turning the panel off
-  // in the settings brings them back at once.
-  if (children[idx]?.key !== "vistazo-tabs")
-    children[idx] = createElement(TabsSwitch, { key: "vistazo-tabs", own: own ? overview.appid : 0 }, children[idx]);
-  // The sticky copy (shown while scrolling) never gets the panel.
-  if (
-    !props?.bStickyHeader &&
-    !children.some((c: any) => c?.key === "vistazo-panel")
-  ) {
-    children.splice(
-      idx,
-      0,
-      own
-        ? createElement(OwnPanel, { key: "vistazo-panel", appid: overview.appid })
-        : createElement(PagePanel, { key: "vistazo-panel", appid: overview.appid }),
-    );
+  // Keep the original tabs in the same boundary as the replacement. If the panel
+  // cannot render, the player can still navigate Steam's own page.
+  if (idx >= 0 && children[idx]?.key !== "vistazo-tabs") {
+    children[idx] = createElement(TabsSwitch, {
+      key: "vistazo-tabs", own, appid: overview.appid, sticky: !!props.bStickyHeader,
+    }, children[idx]);
   }
   return out;
 }
@@ -277,25 +266,20 @@ const isHomeFrame = (x: any) =>
 function HomeSwitch({ steam }: { steam: any }) {
   return createElement(Guard, { name: "home", fallback: steam }, createElement(Home));
 }
-function TabsSwitch({ own, children }: { own: number; children?: any }) {
+function TabsSwitch({ own, appid, sticky, children }: {
+  own: boolean; appid: number; sticky: boolean; children?: any;
+}) {
   useAddons();
-  return (own ? shownOwner(own) : true) ? null : children;
+  const addon = own ? shownOwner(appid) : null;
+  if (own && !addon) return children;
+  if (sticky) return null;
+  return createElement(Guard, {
+    name: addon ? "add-on page" : "page", key: JSON.stringify([appid, addon?.id]), fallback: children,
+  }, addon ? createElement(AddonPage, { appid, addon }) : createElement(Panel, { appid }));
 }
 function RowSwitch({ appid }: { appid: number }) {
   return createElement(Guard, { name: "play row", key: appid }, createElement(RowActions, { appid }));
 }
-function OwnPanel({ appid }: { appid: number }) {
-  useAddons();
-  const addon = shownOwner(appid);
-  return addon
-    ? createElement(Guard, { name: "add-on page", key: `${addon.id}:${appid}` }, createElement(AddonPage, { appid, addon }))
-    : null;
-}
-// Keyed by appid: a new game starts with fresh state.
-function PagePanel({ appid }: { appid: number }) {
-  return createElement(Guard, { name: "page", key: appid }, createElement(Panel, { appid }));
-}
-
 function afterHome(_: any, out: any) {
   const frame = findInReactTree(out, isHomeFrame);
   if (!frame) missed("home");
