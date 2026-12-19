@@ -20,9 +20,9 @@ recorre la estantería y un clic en su nombre la abre. En la ficha, igual con su
 Logros, datos y los veredictos de Deck y ProtonDB en la primera pantalla, sin pestañas. <kbd>A</kbd> sobre los logros abre
 la lista completa.
 
-Los juegos retro de [RomM](https://github.com/rommapp/romm) con [Tender](https://github.com/danielcopper/romm-tender)
-tienen la misma ficha. Para ver los logros que acabas de conseguir nada más cerrar el juego, instala el complemento de
-RomM desde los ajustes de Vistazo y conéctalo ahí con RomM.
+Los juegos retro de [RomM](https://github.com/rommapp/romm) tienen la misma ficha, tanto si su entrada la crea el
+complemento de RomM de Vistazo como si viene de [Tender](https://github.com/danielcopper/romm-tender). Con el
+complemento de RomM, los logros que acabas de conseguir salen nada más cerrar el juego.
 
 ## Complementos
 
@@ -30,7 +30,9 @@ Vistazo es el aspecto. Lo que sabe más allá de Steam viene de complementos: pl
 quien los quiere, para que nadie lleve código que no usa. Los ajustes de Vistazo los listan y Decky los instala,
 preguntando antes.
 
-- **RomM** — logros nada más cerrar un juego retro, y juegos de RomM descargados e iniciados con RetroDECK.
+- **RomM** — juegos de RomM descargados e iniciados con RetroDECK, con las partidas al día y los logros nada más
+  cerrar el juego. En un PC que retransmite con [Punktfunk](https://punktfunk.unom.io), salen también en su
+  biblioteca.
 - **GeForce NOW** — un botón en la ficha de un juego de Steam para jugarlo en la nube, cuando el servicio de Nvidia
   lo ofrece.
 
@@ -49,9 +51,10 @@ texto grande y movimiento en los ajustes de Vistazo. Ahí también, la forma de 
 
 ## Ajustes
 
-Pulsa <img src="docs/icons/menu.svg" height="16" alt="···"> y abre <img src="docs/icons/plug.svg" height="16" alt="Decky"> **Decky**, luego **Vistazo**. Por orden: **Inicio** (intercambiar
-<kbd>A</kbd> y <kbd>X</kbd> y elegir tus estanterías), **Aspecto** (tema y foto), **Fichas de juegos** (la nota de
-ProtonDB), **Complementos** y **Versión**. Los cambios se aplican al momento. El inicio, las fichas, los tonos suaves
+Pulsa <img src="docs/icons/menu.svg" height="16" alt="···"> y abre <img src="docs/icons/plug.svg" height="16" alt="Decky"> **Decky**, luego **Vistazo**. Por orden: **Inicio y fichas**
+(intercambiar <kbd>A</kbd> y <kbd>X</kbd>, elegir tus estanterías y la nota de ProtonDB), **Aspecto** (tema y foto), una
+fila con los ajustes de cada complemento que tengas e **Instalar o actualizar** (tu versión, la nueva cuando la hay y los
+complementos). Los cambios se aplican al momento. El inicio, las fichas, los tonos suaves
 y el aviso de versiones nuevas van siempre activados.
 
 ## Instalar
@@ -65,7 +68,7 @@ y el aviso de versiones nuevas van siempre activados.
 
 3. Confirma. El nuevo inicio aparece la próxima vez que vuelvas a Inicio.
 
-Para actualizar, abre Vistazo en el menú de acceso rápido y pulsa **Actualizar** en Versión; te avisa cuando hay una nueva. Para quitarlo, entra en <img src="docs/icons/gear.svg" height="16" alt="⚙"> **Plugins**.
+Para actualizar, abre Vistazo en el menú de acceso rápido: su última fila, **Instalar o actualizar**, avisa cuando hay una versión nueva, y dentro un botón la instala. Para quitarlo, entra en <img src="docs/icons/gear.svg" height="16" alt="⚙"> **Plugins**.
 
 ## Privacidad
 

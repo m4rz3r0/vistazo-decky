@@ -20,9 +20,9 @@ runs along the shelf and clicking a shelf's name opens it. The game page works t
 Achievements, facts and the Deck and ProtonDB verdicts on the first screen, no tabs. Press <kbd>A</kbd> on the
 achievements for the full list.
 
-Retro games from [RomM](https://github.com/rommapp/romm) through [Tender](https://github.com/danielcopper/romm-tender)
-get the same page. To see the achievements you just earned as soon as the game closes, install the RomM add-on from
-Vistazo's settings and connect it to RomM there.
+Retro games from [RomM](https://github.com/rommapp/romm) get the same page, whether their entry comes from Vistazo's
+RomM add-on or from [Tender](https://github.com/danielcopper/romm-tender). With the RomM add-on, the achievements you
+just earned show as soon as the game closes.
 
 ## Add-ons
 
@@ -30,7 +30,9 @@ Vistazo is the look. What it knows beyond Steam comes from add-ons: separate Dec
 them install, so nobody carries code they do not use. Vistazo's settings list them and Decky installs them, asking
 first.
 
-- **RomM** — achievements as soon as a retro game closes, and RomM games downloaded and started through RetroDECK.
+- **RomM** — RomM games downloaded and started through RetroDECK, with their saves kept in step and achievements as
+  soon as a game closes. On a PC that streams with [Punktfunk](https://punktfunk.unom.io), they show up in its library
+  too.
 - **GeForce NOW** — a button on a Steam game's page to play it in the cloud, when Nvidia's service carries it.
 
 ## Sounds
@@ -47,9 +49,10 @@ white, larger text and motion in Vistazo's settings. There, too, the shape of yo
 
 ## Settings
 
-Press <img src="docs/icons/menu.svg" height="16" alt="···">, open <img src="docs/icons/plug.svg" height="16" alt="Decky"> **Decky**, then **Vistazo**. In order: **Home** (swap <kbd>A</kbd> and
-<kbd>X</kbd>, pick your shelves), **Look** (theme and picture), **Game pages** (the ProtonDB rating), **Add-ons** and
-**Version**. Changes apply at once. The home, the game pages, the soft tones and the new-version notice are always on.
+Press <img src="docs/icons/menu.svg" height="16" alt="···">, open <img src="docs/icons/plug.svg" height="16" alt="Decky"> **Decky**, then **Vistazo**. In order: **Home and games** (swap
+<kbd>A</kbd> and <kbd>X</kbd>, pick your shelves, the ProtonDB rating), **Look** (theme and picture), a row with the
+settings of each add-on you have, and **Install or update** (your version, a newer one when there is, and the add-ons).
+Changes apply at once. The home, the game pages, the soft tones and the new-version notice are always on.
 
 ## Install
 
@@ -62,7 +65,7 @@ Press <img src="docs/icons/menu.svg" height="16" alt="···">, open <img src="d
 
 3. Confirm. The new home appears the next time you go Home.
 
-To update, open Vistazo in the quick access menu and press **Update** under Version; it tells you when there is a new one. To remove it, open <img src="docs/icons/gear.svg" height="16" alt="⚙"> **Plugins**.
+To update, open Vistazo in the quick access menu: its last row, **Install or update**, says when there is a new version, and inside it a button updates it. To remove it, open <img src="docs/icons/gear.svg" height="16" alt="⚙"> **Plugins**.
 
 ## Privacy
 
