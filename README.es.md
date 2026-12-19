@@ -5,7 +5,7 @@ inicio por estanterías, la ficha de cada juego de un vistazo y sonidos suaves.
 
 [Read in English](README.md)
 
-![Vistazo en una Steam Deck: el inicio, la ficha de un juego, sus logros y los ajustes](docs/screenshots/vistazo-es.webp)
+![Vistazo en una Steam Deck: el inicio, la ficha de un juego y los ajustes](docs/screenshots/vistazo-es.webp)
 
 ## Inicio
 
