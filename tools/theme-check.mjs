@@ -8,6 +8,8 @@
 //
 //   DECK=deck@<host> node tools/theme-check.mjs [--shots <dir>] [--json <file>] [--only <part,part>] [--audit]
 //
+//   node tools/theme-check.mjs --scan   (read-only, current windows only, no keys or navigation)
+//
 // --audit also looks for dead weight: at every step it switches each declaration off and sees whether
 // anything on screen changes. A declaration that matched elements but never changed anything is
 // overridden by another rule (or repeats Steam's own value) and is listed as "no effect". While it
@@ -21,6 +23,7 @@
 // The tour only moves the focus and opens menus: it never presses A, and never presses Left or Right
 // where that would change a value.
 import { execFileSync } from "node:child_process";
+import { hashesIn, missingHashes } from "./theme-hashes.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -34,8 +37,9 @@ const CDP = process.env.CDP ?? "http://127.0.0.1:9333";
 const shotsDir = opt("--shots");
 const jsonOut = opt("--json");
 const only = opt("--only")?.split(",");
-const audit = args.includes("--audit");
-if (!DECK) {
+const audit = args.includes("--audit") && !args.includes("--scan");
+const scan = args.includes("--scan");
+if (!DECK && !scan) {
   console.error("Set DECK to the ssh destination of the Deck, e.g. DECK=deck@steamdeck");
   process.exit(2);
 }
@@ -72,13 +76,17 @@ async function connect(key) {
     ws.onerror = fail;
   });
   const send = (method, params = {}, ms = 8000) =>
-    Promise.race([
-      new Promise((ok) => {
-        pending.set(++id, ok);
-        ws.send(JSON.stringify({ id, method, params }));
-      }),
-      new Promise((ok) => setTimeout(() => ok(null), ms)), // a hidden window never answers a capture
-    ]);
+    new Promise((resolve) => {
+      const request = ++id;
+      const finish = (result) => {
+        clearTimeout(timer);
+        pending.delete(request);
+        resolve(result);
+      };
+      const timer = setTimeout(() => finish(null), ms);
+      pending.set(request, finish);
+      ws.send(JSON.stringify({ id: request, method, params }));
+    });
   const conn = { send, close: () => ws.close() };
   sockets.set(key, conn);
   return conn;
@@ -321,20 +329,39 @@ const allSelectors = () => [...sheets.values()].flat();
 // appears anywhere in Steam's own stylesheets can never match again.
 async function findRenamed() {
   const hashes = new Set();
-  const isHash = (t) => t.length >= 16 && /[a-z]/.test(t) && /[A-Z]/.test(t) && /\d/.test(t);
   for (const s of allSelectors()) {
-    s.hashes = [...s.selector.matchAll(/\.([\w-]+)|\[class\*="([^"]+)"\]/g)].map((m) => m[1] ?? m[2]).filter(isHash);
+    s.hashes = hashesIn(s.selector);
     for (const h of s.hashes) hashes.add(h);
   }
   const list = [...hashes];
-  const gone = await evaluate(
-    "main",
-    `(() => { let css = ""; for (const sheet of document.styleSheets) { if (sheet.ownerNode?.classList?.contains("css-loader-style")) continue;
-      try { for (const r of sheet.cssRules) css += (r.selectorText ?? r.cssText.slice(0, 400)) + "\\n"; } catch {} }
-      return css.length < 100000 ? null : ${JSON.stringify(list)}.filter((h) => !css.includes(h)); })()`,
-  );
-  if (!gone) return false; // Steam's styles could not be read
-  for (const s of allSelectors()) s.renamed = s.hashes.filter((h) => gone.includes(h));
+  // A class may only be loaded in Quick Access or the Steam menu. Return
+  // matches, never the stylesheets, over the debug connection.
+  const gone = new Set(list);
+  let readable = false;
+  for (const key of ["main", "quick", "menu"]) {
+    const found = await evaluate(key, `(() => {
+      const css = [];
+      function visit(rules) {
+        for (const rule of rules) {
+          if (rule.selectorText) css.push(rule.selectorText);
+          if (rule.cssRules) visit(rule.cssRules);
+        }
+      }
+      for (const sheet of document.styleSheets) {
+        if (sheet.ownerNode?.classList?.contains("css-loader-style")) continue;
+        try { visit(sheet.cssRules); } catch {}
+      }
+      // Some layout classes only exist in the DOM, without corresponding CSS.
+      for (const el of document.querySelectorAll("[class]")) css.push(el.getAttribute("class"));
+      const text = css.join(" ");
+      return text.length < 100000 ? null : ${JSON.stringify(list)}.filter(h => text.includes(h));
+    })()`).catch(() => null);
+    if (!found) continue;
+    readable = true;
+    for (const h of found) gone.delete(h);
+  }
+  if (!readable) return false;
+  for (const s of allSelectors()) s.renamed = s.level > 0 ? [] : missingHashes(s.selector, gone);
   return true;
 }
 
@@ -357,7 +384,7 @@ const navigate = (route) =>
 
 // Left and Right are only pressed where they move the focus between buttons or columns. Inside a list
 // of settings they would move a slider, so the tour leaves each section by navigating, never sideways.
-const SETTINGS = ["system", "internet", "storage", "bluetooth", "display", "power", "audio", "controller", "keyboard",
+const SETTINGS = ["system", "internet", "storage", "bluetooth", "display", "power", "audio", "controller/:type/:controllerIndex", "keyboard",
   "customization", "accessibility", "security", "notifications", "friends", "downloads", "cloud", "ingame",
   "compatibility", "family", "remoteplay", "gamerecording", "home", "library", "store"];
 
@@ -384,9 +411,12 @@ function tour({ steam, retro }) {
 }
 
 async function run() {
-  press("Left"); // a real key press wakes the interface; simulated ones are swallowed while it sleeps
-  await sleep(1);
-  await loadTheme();
+  if (scan) {
+    await loadTheme();
+    renameChecked = await findRenamed();
+    if (!renameChecked) throw new Error("Steam styles unavailable");
+    return;
+  }
   const ids = await evaluate(
     "shared",
     `(() => { const first = (list) => list?.[0]?.appid ?? null; return {
@@ -396,6 +426,9 @@ async function run() {
   );
   if (!ids) throw new Error("Steam did not answer");
   if (ids.running) throw new Error("A game is running; close it first");
+  press("Left"); // wake Steam only after checking no game is running
+  await sleep(1);
+  await loadTheme();
   if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
   // What an earlier run proved belongs to the stylesheet it ran against.
   for (const key of ["main", "quick", "menu"]) await evaluate(key, `${AUDIT_RESTORE}; delete window.__obsSelectors; true`);
@@ -443,10 +476,11 @@ function report() {
     const invalid = list.filter((s) => s.level === -1);
     const exact = list.filter((s) => s.level === 2).length;
     broken += renamed.length + invalid.length;
-    console.log(`\n${name}: ${list.length} selectors, ${exact} matched as written, ${list.filter((s) => s.level === 1).length} only without their state, ${never.length} not seen, ${renamed.length} renamed by Steam, ${invalid.length} invalid`);
+    if (scan) console.log(`\n${name}: ${list.length} selectors, ${renamed.length} with missing classes`);
+    else console.log(`\n${name}: ${list.length} selectors, ${exact} matched as written, ${list.filter((s) => s.level === 1).length} only without their state, ${never.length} not seen, ${renamed.length} renamed by Steam, ${invalid.length} invalid`);
     for (const s of invalid) console.log(`  invalid  ${String(s.line).padStart(5)}  ${s.selector}`);
-    for (const s of renamed) console.log(`  renamed  ${String(s.line).padStart(5)}  ${s.selector}   (gone: ${s.renamed.join(", ")})`);
-    for (const s of never) console.log(`  not seen ${String(s.line).padStart(5)}  ${s.selector}`);
+    for (const s of renamed) console.log(`  missing  ${String(s.line).padStart(5)}  ${s.selector}   (gone: ${s.renamed.join(", ")})`);
+    if (!scan) for (const s of never) console.log(`  not seen ${String(s.line).padStart(5)}  ${s.selector}`);
   }
   if (!renameChecked) console.log("\nSteam's own styles could not be read, so renamed classes were not checked.");
   if (audit) reportAudit();
@@ -491,7 +525,8 @@ function reportAudit() {
 try {
   await run();
   const broken = report();
-  console.log(broken ? `\n${broken} selectors can no longer work: fix them.` : "\nNo broken selectors. \"Not seen\" ones belong to screens or states this tour does not reach.");
+  if (broken) console.log(`\nReview ${broken} selectors on their corresponding screens. Lazy-loaded styles can be absent.`);
+  else console.log(scan ? "No missing classes found in loaded styles." : "No broken selectors found on this tour.");
   if (broken) process.exitCode = 1;
 } catch (e) {
   console.error(String(e.message ?? e));

@@ -57,11 +57,11 @@
 
   /* Portadas y colecciones: crecen deprisa, vuelven con calma. */
   .appportrait_LibraryItemBox_WYgDg,
-  .allcollections_Collection_3IWn- {
+  :is(.allcollections_Collection_3IWn-, .appportrait_InCollection_3ANru) {
     transition: transform var(--obs-out) var(--obs-ease-out), box-shadow var(--obs-out) var(--obs-ease-out) !important;
   }
   .appportrait_LibraryItemBox_WYgDg.gpfocus,
-  .allcollections_Collection_3IWn-.gpfocus {
+  :is(.allcollections_Collection_3IWn-, .appportrait_InCollection_3ANru).gpfocus {
     transform: scale(1.04) !important;
     transition: transform 180ms var(--obs-ease), box-shadow var(--obs-in) ease-out !important;
     z-index: 2;

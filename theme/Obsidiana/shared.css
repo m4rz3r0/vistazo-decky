@@ -32,7 +32,7 @@
 /* Fondos: negro puro en lugar del degradado azulado */
 .gamepadui_BasicHome_3LYP1.gamepadui_OpaqueBackground_b084m,
 :is(.gamepadlibrary_GamepadLibrary_ZBBhe, .g6lu19dQygE-),
-.appdetails_ScrollContainer_2l416.appdetails_Glassy_3Fmxx {
+:is(.appdetails_ScrollContainer_2l416.appdetails_Glassy_3Fmxx, [data-vz-page]) {
   background: var(--obs-bg) !important;
 }
 
@@ -45,11 +45,11 @@
 /* Portadas y colecciones: esquinas suaves */
 .libraryassetimage_Container_1R9r2,
 .libraryassetimage_GreyBackground_2E7G8,
-.allcollections_Collection_3IWn- {
+:is(.allcollections_Collection_3IWn-, .appportrait_InCollection_3ANru) {
   border-radius: var(--obs-radius) !important;
 }
 .libraryassetimage_GreyBackground_2E7G8,
-.allcollections_Collection_3IWn- {
+:is(.allcollections_Collection_3IWn-, .appportrait_InCollection_3ANru) {
   background-color: var(--obs-surface) !important;
 }
 .appportrait_LibraryItemBoxShine_MyNb5 {
@@ -301,7 +301,7 @@ button.gamepaddialog_Button_1kn70.DialogButton.Primary {
 
 /* Calma OLED: negro donde no hay nada que decir; sin cajas, bordes, brillos ni desenfoques. */
 :root { --obs-glow: 0 0 0 1.5px var(--obs-ring); --obs-motion: 0; }
-.backgroundglass_BackgroundGlass_3rsrz.backgroundglass_DrawBackground_2NQoF {
+.backgroundglass_DrawBackground_2NQoF {
   background-color: rgba(0, 0, 0, 0.9) !important;
   backdrop-filter: none !important;
 }
@@ -375,7 +375,7 @@ button.gamepaddialog_Button_1kn70.DialogButton.gpfocus:not(.Primary) {
 /* Portadas y colecciones enfocadas: basta el anillo de Steam, que ya va separado; sin un segundo
    anillo pegado al borde. */
 .appportrait_LibraryItemBox_WYgDg,
-.allcollections_Collection_3IWn- { box-shadow: none !important; }
+:is(.allcollections_Collection_3IWn-, .appportrait_InCollection_3ANru) { box-shadow: none !important; }
 /* La portada trae su propio contorno blanquecino: el mismo anillo que todo lo demás. */
 .appportrait_LibraryItemBox_WYgDg.gpfocus { outline: 1.5px solid var(--obs-ring) !important; outline-offset: var(--obs-ring-gap) !important; }
 /* Buscador: fondo negro y campo oscuro con texto claro */
@@ -441,7 +441,8 @@ a[href]:not([class]) { color: var(--obs-accent) !important; }
 .gamepadpagedsettings_PagedSettingsDialog_PageListItem_1ix7r { border-left: none !important; }
 /* El idioma cambia las filas y las letras. Steam conserva Layout_ y KeyTheme_
    incluso cuando cambia los nombres internos de los módulos del teclado. */
-:is(.virtualkeyboard_Keyboard_45rH7, .Panel[class*="Layout_"]:has(.virtualkeyboard_KeyboardKey_2KhPX)) {
+:is(.virtualkeyboard_Keyboard_45rH7, .Panel[class*="Layout_"]:has(.virtualkeyboard_KeyboardKey_2KhPX),
+    .Panel:has(> [class*="Row_"] [class~='KeyTheme_SwitchKeys_ABC'])) {
   background: #000 !important;
   --key-shift-label-color: #aaa !important;
   --key-focused-shift-label-color: #ddd !important;
@@ -458,7 +459,7 @@ a[href]:not([class]) { color: var(--obs-accent) !important; }
   color: #ececec !important;
 }
 .virtualkeyboard_KeyboardKey_2KhPX:is([class~='KeyTheme_Tab'], [class~='KeyTheme_CapsLock'], [class~='KeyTheme_Shift'],
-  [class~='KeyTheme_Backspace'], [class~='KeyTheme_Enter'], [class~='KeyTheme_AltGr'], [class~='KeyTheme_SwitchKeys_Steam'],
+  [class~='KeyTheme_Backspace'], [class~='KeyTheme_Enter'], [class~='KeyTheme_AltGr'], [class~='KeyTheme_SwitchKeys_Steam'], [class~='KeyTheme_SwitchKeys_ABC'],
   [class~='KeyTheme_ArrowLeft'], [class~='KeyTheme_ArrowRight'], [class~='KeyTheme_VKClose'], [class~='KeyTheme_VKPaste'],
   .virtualkeyboard_KeyboardKeyDeadKey_3-nva, .YmWBElpK1PI-) {
   background: transparent !important;
@@ -500,7 +501,10 @@ a[href]:not([class]) { color: var(--obs-accent) !important; }
 .friend .labelHolder svg, .friend .labelHolder svg * { fill: rgba(255, 255, 255, 0.5) !important; }
 /* Conversación con un amigo: sin sombras ni degradados; campo de texto oscuro; botones laterales sin caja */
 .chattabs_ChatTab_X2iyw { background: #000 !important; }
-.insetshadow_FriendListInsetShadowTop_2-sgw { display: none !important; }
+/* Los degradados de ambos extremos son elementos vacíos, sin controles. */
+:is(.insetshadow_FriendListInsetShadowTop_2-sgw, ._sMvY9Kag_FriendsListInsetShadowCtn > div:empty) {
+  display: none !important;
+}
 .ChatHistorySelector, .FriendChatTypingNotification { background: transparent !important; }
 .preHorizDivider, .horizDivider { background: transparent !important; }
 .chatentry_chatEntryControls_2gP0D {
@@ -1227,13 +1231,13 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   box-shadow: inset 0 0 0 4px var(--obs-accent) !important;
 }
 /* Ajustes > Almacenamiento: la unidad y cada juego de la lista. */
-.contentmanagement_InstallFolder_12aBP.gpfocus {
+:is(.contentmanagement_InstallFolder_12aBP, .z0k0gBV8FBA-).gpfocus {
   background: var(--obs-focus-bg) !important;
   color: var(--obs-focus-fg) !important;
   outline: 1.5px solid var(--obs-ring) !important;
   outline-offset: var(--obs-ring-gap) !important;
 }
-.contentmanagement_InstallFolder_12aBP.gpfocus * { color: var(--obs-focus-fg) !important; }
+:is(.contentmanagement_InstallFolder_12aBP, .z0k0gBV8FBA-).gpfocus * { color: var(--obs-focus-fg) !important; }
 .contentmanagement_AppBody_2RCSU.gpfocus {
   background: var(--obs-focus-bg) !important;
   border-radius: 10px !important;
@@ -1267,15 +1271,15 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   border-radius: 10px !important;
   color: rgba(255, 255, 255, 0.55) !important;
 }
-.Shared_Radio_Group .RadioButton[class*="3-_jME_xsuvgT3Dvq4bw"] {
+.Shared_Radio_Group .RadioButton[aria-checked="true"] {
   background: rgba(255, 255, 255, 0.1) !important;
   color: #fff !important;
 }
 /* El anillo lo pone el propio Steam (.focusring_FocusRing), ya con el estilo del tema. */
 /* Multimedia: la miniatura enfocada lleva el anillo, separado y con esquinas redondas, en lugar del
    marco blanco de Steam. */
-._wEPhzApt_ListItem { border-radius: 10px !important; overflow: hidden !important; }
-._wEPhzApt_ListItem.gpfocus {
+:is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)) { border-radius: 10px !important; overflow: hidden !important; }
+:is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)).gpfocus {
   border-color: transparent !important;
   outline: 1.5px solid var(--obs-ring) !important;
   outline-offset: var(--obs-ring-gap) !important;
@@ -1319,7 +1323,7 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   border-radius: 10px !important;
 }
 /* Multimedia: cada miniatura llena su celda redondeada (antes las de otra proporción quedaban cuadradas). */
-._wEPhzApt_ListItem img {
+:is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)) > img {
   height: 100% !important;
   object-fit: cover !important;
   border-radius: 10px !important;
@@ -1328,11 +1332,11 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
 /* Muchas capturas traen bandas negras dentro de la propia imagen (juegos en 4:3 o 16:9), y sobre el
    negro del fondo parecían de otra forma y tamaño. Cada celda es una ficha gris redondeada y la imagen
    se mezcla aclarando: sus bandas negras toman el gris de la ficha y todas se ven con la misma forma. */
-._wEPhzApt_ListItem {
+:is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)) {
   background: #161616 !important;
   isolation: isolate !important;
 }
-._wEPhzApt_ListItem img { mix-blend-mode: lighten !important; }
+:is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)) > img { mix-blend-mode: lighten !important; }
 /* Pestañas de página (biblioteca, búsqueda, logros): al subir a ellas con el mando, la enfocada lleva el anillo. */
 .gamepadtabbedpage_Tab_3eEbS.gpfocus {
   background: var(--obs-focus-bg) !important;
