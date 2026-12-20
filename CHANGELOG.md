@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.5](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.21.5) — 2026-12-20
+
+### Fixed
+
+- Obsidiana 1.31 keeps the parent item readable when a submenu opens in Steam Big Picture, including the ASTRONEER launch options. A subtle tint marks the parent while the controller focus ring follows the selection.
+- Hovering over an enabled context menu item now highlights it with the theme colour.
+
 ## [0.21.4](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.21.4) — 2026-12-19
 
 ### Fixed

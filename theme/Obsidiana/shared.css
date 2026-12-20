@@ -343,11 +343,6 @@ button.gamepaddialog_Button_1kn70.DialogButton.gpfocus:not(.Primary) {
   background: var(--obs-focus-bg) !important;
   color: var(--obs-focus-fg) !important;
 }
-/* Menús contextuales */
-.gamepadcontextmenu_contextMenuItem_1sdvo.gpfocus,
-.gamepadcontextmenu_contextMenuItem_1sdvo.gamepadcontextmenu_Focused_X813r {
-  color: var(--obs-focus-fg) !important;
-}
 /* Anillo de foco propio de Steam: una línea fina, sin halo */
 
 /* Calma OLED en biblioteca, buscador y Ajustes */
@@ -643,6 +638,17 @@ button.DialogButton.gamepaddialog_Button_1kn70 > div[style*="min-width: 180px"] 
   border-radius: 10px !important;
   padding: 10px 14px !important;
   margin: 2px 0 !important;
+}
+/* Al entrar en un submenú, Steam quita el foco a la fila de origen y le deja
+   texto negro. Mantener la ruta visible sin duplicar el anillo del mando. */
+.gamepadcontextmenu_contextMenuItem_1sdvo.gamepadcontextmenu_active_2Pk-x,
+.gamepadcontextmenu_contextMenuItem_1sdvo:hover:where(:not(.disabled, [aria-disabled="true"])) {
+  background: rgba(var(--obs-accent-rgb), 0.12) !important;
+  color: var(--obs-focus-fg) !important;
+}
+.gamepadcontextmenu_contextMenuItem_1sdvo.gpfocus,
+.gamepadcontextmenu_contextMenuItem_1sdvo.gamepadcontextmenu_Focused_X813r {
+  color: var(--obs-focus-fg) !important;
 }
 /* Título del menú: secundario y separado del panel. */
 .gamepadcontextmenu_BasicContextMenuHeader_2Jp8B {
