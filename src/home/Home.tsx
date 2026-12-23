@@ -587,8 +587,8 @@ export function Home() {
   };
   // Down from Steam's top bar comes back to the cover on show. By itself Steam goes to what is
   // nearest on screen, which is the friends corner, so the covers took a second press.
-  const shelfRef = useRef(shelf);
-  shelfRef.current = shelf;
+  const focusedRef = useRef(focusedId);
+  focusedRef.current = focusedId;
   useEffect(() => {
     const doc = titleRef.current?.ownerDocument;
     if (!doc) return;
@@ -597,10 +597,14 @@ export function Home() {
       const target = e.target as Element | null;
       if (!target?.closest?.(topBar)) return;
       // With something typed in the search, down goes on to its results.
-      if ((target as HTMLInputElement).value) return;
+      if (doc.querySelector<HTMLInputElement>(topSearch)?.value) return;
       const covers = titleRef.current?.closest(".vh-root")?.querySelectorAll<HTMLElement>(".vh-row .vh-cover");
       if (!covers?.length) return;
-      const at = gamesRef.current.findIndex((g) => g.appid === lastFocus[shelfRef.current]);
+      // The tile that opens the whole library comes after the covers; no game is on show there.
+      const at =
+        focusedRef.current === null
+          ? covers.length - 1
+          : gamesRef.current.findIndex((g) => g.appid === focusedRef.current);
       e.stopPropagation();
       e.preventDefault();
       navFocus(covers[Math.max(0, at)]);

@@ -1636,7 +1636,7 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   font-weight: 600 !important;
 }
 :root:not([lang^="de"]) :is(._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child,
-    ._ZFflqijI_AchievementsPage ._RDLNG70B_RecentRibbon ~ *, ._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:first-child) {
+    ._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:first-child) {
   text-transform: lowercase;
 }
 :root:not([lang^="de"]) :is(._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child,

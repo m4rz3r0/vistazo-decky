@@ -335,6 +335,8 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     cachedAchievements(appid),
   );
   const [achFailed, setAchFailed] = useState(false);
+  // Steam was asked enough times how many players have each achievement: show what there is.
+  const [settled, setSettled] = useState(false);
   const [proton, setProton] = useState<ProtonTier | null | undefined>(
     cachedProton(appid),
   );
@@ -354,7 +356,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
     if (!root.current) return;
     markPage(root.current, true);
     fit(root.current);
-  }, [ach, achFailed, proton, protondb, open, actions.length]);
+  }, [ach, achFailed, settled, proton, protondb, open, actions.length]);
   // The mouse on a desktop: hovering the play bar or the panel selects what is under the pointer.
   useEffect(() => {
     const host = root.current?.closest<HTMLElement>("[data-vz-host]");
@@ -404,9 +406,11 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
         if (!alive) return;
         if (a !== undefined) setAch(a);
         setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
-        if (a && !a.rated && again > 0) timer = setTimeout(() => read(again - 1), 1500);
+        if (a === null || a?.rated) return;
+        if (again > 0) timer = setTimeout(() => read(again - 1), 1500);
+        else setSettled(true);
       });
-    read(4);
+    read(3);
     return () => {
       alive = false;
       clearTimeout(timer);
@@ -431,7 +435,8 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // when they are all that is left a line says so instead of a row of blank tiles.
   const next = ach ? ach.next.filter((a) => !a.hidden) : [];
   const left = ach ? ach.total - ach.achieved : 0;
-  const listed = next.length > 0 ? next : ach?.rarest ? [ach.rarest] : [];
+  // Without the players' share the order means nothing: the list waits for it a moment.
+  const listed = !ach?.rated && !settled ? [] : next.length > 0 ? next : ach?.rarest ? [ach.rarest] : [];
   const sets = ach ? achievementSets(appid) : null;
   const cells: { label: string; value: any }[] = [];
   if (facts.tags.length) cells.push({ label: t.genre, value: facts.tags.join(", ") });

@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.22.0](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.0) — Unreleased
+## [0.22.0](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.0) — 2026-12-23
 
 ### Fixed
 

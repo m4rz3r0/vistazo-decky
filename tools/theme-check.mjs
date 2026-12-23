@@ -172,7 +172,7 @@ const IN_PAGE = `(() => {
     out = out.slice(0, m.index) + out.slice(i); re.lastIndex = 0; } return out; };
   const tidy = (s) => { s = s.replace(/\\s+/g, " ").trim(); if (!s) return "*"; if (/^[>+~]/.test(s)) s = "* " + s;
     if (/[>+~]$/.test(s)) s += " *"; return s.replace(/([>+~])\\s*(?=[>+~])/g, "$1 * "); };
-  const asWritten = (s) => tidy(s.replace(/::?(before|after|placeholder|-webkit-[a-z-]+)/g, "")
+  const asWritten = (s) => tidy(s.replace(/::?(before|after|first-letter|placeholder|-webkit-[a-z-]+)/g, "")
     .replace(/:(hover|active|focus-visible|focus-within|focus)(?![\\w-])/g, ""));
   const base = (s) => tidy(strip(strip(asWritten(s), /:not\\(/g), /:has\\(/g).replace(/\\.gpfocus(within)?(?![\\w-])/g, ""));
   const hit = (s) => { try { return !!document.querySelector(s); } catch { return null; } };
