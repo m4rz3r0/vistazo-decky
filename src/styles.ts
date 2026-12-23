@@ -79,14 +79,19 @@ ${art}::after {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0) 26%,
-    rgba(0, 0, 0, 0.5) 44%,
-    rgba(0, 0, 0, 0.86) 64%,
-    #000 90%
-  );
+  /* The first keeps Steam's clock and battery readable over bright art, as on the home; the second
+     is already dark where the play bar's times sit (38 % to 45 % of the screen). */
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0) 72px),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 0) 20%,
+      rgba(0, 0, 0, 0.66) 38%,
+      rgba(0, 0, 0, 0.8) 48%,
+      rgba(0, 0, 0, 0.9) 64%,
+      #000 90%
+    );
 }
 ${page} ${c(hd.BoxSizerContainer)} {
   z-index: 3;
@@ -173,17 +178,19 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 }
 .vz-cols.vz-solo { grid-template-columns: minmax(0, 1fr); }
 
-/* Achievements: ring and count, then what to go for next underneath. No box: at rest the ring is
-   gold (the achievements color) and the count white; with the focus they light up in the accent,
-   the same signal as the home's covers. */
+/* Achievements: ring and count, then what to go for next underneath. No box: the medal keeps its
+   colour also with the focus, which is the fine ring every other element has (see below). The block
+   bleeds past its text, so the text stays aligned with the play button. */
 .vz-ach {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 6px 0;
-  outline: none;
+  margin: 0 -12px;
+  padding: 6px 12px 8px;
+  border-radius: 14px;
 }
+.vz-ach.vz-ach-quiet { margin: 0; padding: 6px 0; }
 .vz-ach-head {
   display: flex;
   align-items: center;
@@ -207,10 +214,6 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
   stroke-linejoin: round;
 }
 .vz-ach.vz-platinum .vz-ring-track { stroke: rgba(196, 236, 255, 0.16); }
-.vz-ach.gpfocus .vz-ring-gem { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ring-fill { stroke: var(--vz-accent); }
-.vz-ach.gpfocus .vz-ach-n,
-.vz-ach.gpfocus .vz-ach-label { color: var(--vz-accent); }
 .vz-ach-quiet {
   color: var(--vz-muted);
   font-size: 16px;
@@ -389,6 +392,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
    Obsidiana theme draws everywhere else); the text stays white. With motion on it fades in while
    closing onto the element. The focused rule sets the whole outline again, not just its color:
    Steam's own "div:focus { outline: none }" outranks the resting rule. */
+.vz-ach,
 .vz-desc-box {
   outline: 1.5px solid transparent;
   outline-offset: 4px;
@@ -405,6 +409,7 @@ ${page} ${c(ps.CloudStatusRow)}${busyCloud ? `:not(:has(${busyCloud}))` : ""} {
 /* Opened, the text may run under Steam's button hints: room below, so the page can scroll it clear. */
 .vz-root.vz-reading { margin-bottom: 44px; }
 /* The box already stands clear of the text, so its ring sits on the box's own edge. */
+.vz-ach.gpfocus,
 .vz-desc-box.gpfocus {
   outline: 1.5px solid var(--obs-ring, var(--vz-accent));
   outline-offset: 0;

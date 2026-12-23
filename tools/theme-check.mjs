@@ -8,7 +8,8 @@
 //
 //   DECK=deck@<host> node tools/theme-check.mjs [--shots <dir>] [--json <file>] [--only <part,part>] [--audit]
 //
-//   node tools/theme-check.mjs --scan   (read-only, current windows only, no keys or navigation)
+//   node tools/theme-check.mjs --scan   (read-only, current windows only, no keys or navigation;
+//                                        also lists classes that match suspiciously many elements)
 //
 // --audit also looks for dead weight: at every step it switches each declaration off and sees whether
 // anything on screen changes. A declaration that matched elements but never changed anything is
@@ -365,6 +366,18 @@ async function findRenamed() {
   return true;
 }
 
+// The opposite of a rename: a class that Steam now puts on many unrelated elements (its base class for
+// every new component, say). The rule still "works", on far more than it was written for. Only lone
+// classes count: a selector with several parts says where it applies.
+const BROAD = 30;
+async function findBroad() {
+  const lone = allSelectors().filter((s) => /^(\.[\w-]+|:is\((\.[\w-]+,? ?)+\))$/.test(s.selector));
+  const counts = (await evaluate("main", `${JSON.stringify(lone.map((s) => s.selector))}.map((s) => {
+    try { return document.querySelectorAll(s).length; } catch { return 0; }
+  })`)) ?? [];
+  lone.forEach((s, i) => (s.broad = counts[i] > BROAD ? counts[i] : 0));
+}
+
 async function observe(key) {
   const list = allSelectors();
   const ready = await evaluate(key, `window.__obsSelectors?.length === ${list.length}`);
@@ -415,6 +428,7 @@ async function run() {
     await loadTheme();
     renameChecked = await findRenamed();
     if (!renameChecked) throw new Error("Steam styles unavailable");
+    await findBroad();
     return;
   }
   const ids = await evaluate(
@@ -480,6 +494,7 @@ function report() {
     else console.log(`\n${name}: ${list.length} selectors, ${exact} matched as written, ${list.filter((s) => s.level === 1).length} only without their state, ${never.length} not seen, ${renamed.length} renamed by Steam, ${invalid.length} invalid`);
     for (const s of invalid) console.log(`  invalid  ${String(s.line).padStart(5)}  ${s.selector}`);
     for (const s of renamed) console.log(`  missing  ${String(s.line).padStart(5)}  ${s.selector}   (gone: ${s.renamed.join(", ")})`);
+    for (const s of list.filter((x) => x.broad)) console.log(`  broad    ${String(s.line).padStart(5)}  ${s.selector}   (${s.broad} elements on this screen: check it still means the same)`);
     if (!scan) for (const s of never) console.log(`  not seen ${String(s.line).padStart(5)}  ${s.selector}`);
   }
   if (!renameChecked) console.log("\nSteam's own styles could not be read, so renamed classes were not checked.");

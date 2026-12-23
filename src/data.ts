@@ -24,6 +24,20 @@ export interface AchievementSummary {
   achieved: number;
   next: Achievement[];
   rarest: Achievement | null; // of the ones earned, the one fewest players have
+  // Whether Steam already knew how many players have each one. The first read of a game often comes
+  // without it (every share is 0): the order of `next` means nothing then, so ask again shortly.
+  rated: boolean;
+}
+
+// Steam splits some games' achievements in sets: the base game and one per expansion. How many are
+// finished, from the progress Steam keeps on the Deck; null for a game with a single set.
+declare const appAchievementProgressCache: any;
+export function achievementSets(appid: number): { done: number; total: number } | null {
+  const p = safe(() => appAchievementProgressCache.m_achievementProgress?.mapCache?.get(appid), undefined);
+  const sum = (a: unknown, b: unknown) => (Number(a) || 0) + (Number(b) || 0);
+  const total = sum(p?.groups_total_base, p?.groups_total_dlc);
+  if (total < 2) return null;
+  return { done: Math.min(total, sum(p.groups_completed_base, p.groups_completed_dlc)), total };
 }
 
 export interface GameFacts {
@@ -235,6 +249,7 @@ async function readAchievements(appid: number): Promise<AchievementSummary | nul
       achieved: all.length - pending.length,
       next: pending.slice(0, 3),
       rarest,
+      rated: all.some((a) => a.globalPercent > 0),
     };
     achCache.set(appid, summary);
     saveCount(appid, summary.achieved, summary.total);

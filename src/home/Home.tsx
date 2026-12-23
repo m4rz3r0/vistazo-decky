@@ -26,7 +26,7 @@ import {
   statusOptions,
 } from "./data";
 import { homeCss } from "./styles";
-import { topButton, topSearch } from "../topBar";
+import { topBar, topButton, topSearch } from "../topBar";
 import { useAddons } from "../addons";
 import { useSettings } from "../settings";
 import { AchievementCount, DAY, Medal, loadCount, medal, runningAppIds, savedCount } from "../data";
@@ -487,6 +487,8 @@ export function Home() {
     shelves.some((s) => s.id === lastShelf) ? lastShelf : shelves[0].id,
   );
   const [games, setGames] = useState<Game[]>(() => loadShelf(shelf));
+  const gamesRef = useRef(games);
+  gamesRef.current = games;
   const titleRef = useRef<HTMLDivElement>(null);
   // Which way the last L1/R1 went: the new shelf slides in from that side.
   const [slide, setSlide] = useState<"" | "vh-from-left" | "vh-from-right">("");
@@ -583,6 +585,30 @@ export function Home() {
     if (b === GamepadButton.BUMPER_LEFT) cycle(-1);
     else if (b === GamepadButton.BUMPER_RIGHT) cycle(1);
   };
+  // Down from Steam's top bar comes back to the cover on show. By itself Steam goes to what is
+  // nearest on screen, which is the friends corner, so the covers took a second press.
+  const shelfRef = useRef(shelf);
+  shelfRef.current = shelf;
+  useEffect(() => {
+    const doc = titleRef.current?.ownerDocument;
+    if (!doc) return;
+    const down = (e: any) => {
+      if (e?.detail?.button !== GamepadButton.DIR_DOWN) return;
+      const target = e.target as Element | null;
+      if (!target?.closest?.(topBar)) return;
+      // With something typed in the search, down goes on to its results.
+      if ((target as HTMLInputElement).value) return;
+      const covers = titleRef.current?.closest(".vh-root")?.querySelectorAll<HTMLElement>(".vh-row .vh-cover");
+      if (!covers?.length) return;
+      const at = gamesRef.current.findIndex((g) => g.appid === lastFocus[shelfRef.current]);
+      e.stopPropagation();
+      e.preventDefault();
+      navFocus(covers[Math.max(0, at)]);
+    };
+    doc.addEventListener("vgp_ondirection", down, true);
+    return () => doc.removeEventListener("vgp_ondirection", down, true);
+  }, []);
+
   // Page Up/Down on a keyboard. Steam's Focusable drops onKeyDown, so listen on the home's own
   // document; Steam keeps the browser focus on the selected element, so a key counts only when it
   // comes from inside the home (not from a dialog, a text field or another page over it).

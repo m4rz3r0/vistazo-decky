@@ -6,3 +6,18 @@
   --obs-fs-desc: 15px;
   --obs-fs-button: 17px;
 }
+/* Los componentes nuevos de Steam (logros) llevan su propia escala: el mismo paso. */
+:root {
+  --text-size-2: 13.5px !important;
+  --line-height-2: 18px !important;
+  --text-size-3: 15px !important;
+  --line-height-3: 20px !important;
+  --text-size-4: 17px !important;
+  --line-height-4: 23px !important;
+  --text-size-5: 20px !important;
+  --line-height-5: 26px !important;
+}
+/* «Completado el…» no cabía en una línea y perdía la hora. */
+._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:last-child {
+  white-space: normal !important;
+}

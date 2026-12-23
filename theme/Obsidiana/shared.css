@@ -251,10 +251,10 @@ button.gamepaddialog_Button_1kn70.DialogButton.Primary {
 }
 
 /* Panel de Novedades (inicio de Steam, cuando el de Vistazo está apagado): cabeceras tenues y tarjetas carbón redondeadas */
-:is(.recentlycompleted_Header_NhBU2, .fWRX0yh9hj0-),
-:is(.homestorecarousel_Header_xpRXv, .fWRX0yh9hj0-),
-:is(.recentlycompleted_Header_NhBU2, .fWRX0yh9hj0-) *,
-:is(.homestorecarousel_Header_xpRXv, .fWRX0yh9hj0-) * {
+.recentlycompleted_Header_NhBU2,
+.homestorecarousel_Header_xpRXv,
+.recentlycompleted_Header_NhBU2 *,
+.homestorecarousel_Header_xpRXv * {
   font-size: 14px !important;
   font-weight: 600 !important;
   letter-spacing: normal !important;
@@ -408,7 +408,8 @@ button.gamepaddialog_Button_1kn70.DialogButton.gpfocus:not(.Primary) {
 .controllerconfigurator_BottomSection_3RsRf { background: var(--obs-bg) !important; }
 .controllerconfigurator_BottomSection_3RsRf :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-):not(.gpfocus):not(.gpfocuswithin) { background: var(--obs-surface) !important; }
 .controllerconfigurator_BottomSection_3RsRf :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-) { border-radius: var(--obs-radius) !important; }
-._RiDEAdV4_Reset {
+/* Solo títulos y solo aquí: Steam pone esta clase en todos sus componentes nuevos. */
+.controllerconfigurator_ControllerConfiguratorMain_APY6j :is(h1, h2, h3, h4)._RiDEAdV4_Reset {
   text-transform: none !important;
   letter-spacing: 0 !important;
   font-size: var(--obs-fs-section) !important;
@@ -1509,3 +1510,241 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
 }
 ._xfZ18oWU_AppColumn, ._xfZ18oWU_ScrollMask,
 .FlexGrowUniversalSearch.header_InQuickAccess_2mRo5 { background: #000 !important; }
+
+/* ===== Componentes nuevos de Steam (2026-12-23) =====
+   Steam está rehaciendo pantallas (la primera, los logros) con una biblioteca de componentes que se
+   pinta con variables. Aquí se le da la paleta de Obsidiana, así que las pantallas que vaya migrando
+   salen ya con el tema. Solo se cambian los juegos de color por defecto (azul y gris): un botón que
+   Steam marque en rojo o verde conserva su color. */
+:root,
+[data-dull-color="greyneutral"] {
+  --color-greyneutral-1: #0a0a0a !important;
+  --color-greyneutral-2: #0e0e0e !important;
+  --color-greyneutral-3: #121212 !important;
+  --color-greyneutral-4: #161616 !important;
+  --color-greyneutral-5: #1a1a1a !important;
+  --color-greyneutral-6: #1c1c1c !important;
+  --color-greyneutral-7: #242424 !important;
+  --color-greyneutral-8: #2a2a2a !important;
+  --color-greyneutral-9: #363636 !important;
+  --color-greyneutral-10: #6e6e6e !important;
+  --color-greyneutral-11: #9a9a9a !important;
+  --color-greyneutral-12: #c8c8c8 !important;
+}
+:root,
+[data-accent-color="blue"] {
+  --color-accent-1: rgba(var(--obs-accent-rgb), 0.04) !important;
+  --color-accent-2: rgba(var(--obs-accent-rgb), 0.07) !important;
+  --color-accent-3: rgba(var(--obs-accent-rgb), 0.12) !important;
+  --color-accent-4: rgba(var(--obs-accent-rgb), 0.18) !important;
+  --color-accent-5: rgba(var(--obs-accent-rgb), 0.24) !important;
+  --color-accent-6: rgba(var(--obs-accent-rgb), 0.32) !important;
+  --color-accent-7: rgba(var(--obs-accent-rgb), 0.5) !important;
+  --color-accent-8: var(--obs-accent) !important;
+  --color-accent-9: var(--obs-accent) !important;
+  --color-accent-10: var(--obs-accent) !important;
+  --color-accent-11: var(--obs-accent) !important;
+  --color-accent-12: #ffffff !important;
+  --color-accent-contrast: var(--obs-on-accent) !important;
+}
+:root,
+[data-body-text-color="text-light"] {
+  --color-text-light-title: #ffffff !important;
+  --color-text-light-subtitle: rgba(255, 255, 255, 0.72) !important;
+  --color-text-light-body: rgba(255, 255, 255, 0.72) !important;
+  --color-text-light-description: rgba(255, 255, 255, 0.55) !important;
+  --color-text-light-note: rgba(255, 255, 255, 0.5) !important;
+  --color-text-body-title: #ffffff !important;
+  --color-text-body-subtitle: rgba(255, 255, 255, 0.72) !important;
+  --color-text-body-body: rgba(255, 255, 255, 0.72) !important;
+  --color-text-body-description: rgba(255, 255, 255, 0.55) !important;
+  --color-text-body-note: rgba(255, 255, 255, 0.5) !important;
+}
+:root {
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-lg: 14px !important;
+}
+/* Su anillo de foco es un ::after gris que además parpadea. Solo se tocan color, grosor y animación:
+   donde Steam no dibuja contorno, esto no dibuja nada. */
+:is(:focus, .gpfocus, :has(:is(input, textarea):focus))::after {
+  outline-color: var(--obs-ring) !important;
+  outline-width: 1.5px !important;
+}
+:is(._OQolZjqs_Root, ._DfHxkge7_ControlBox, ._ZKXx8cbr_AchievementRow,
+    ._ZKXx8cbr_AchievementsTable [tabindex]):is(:focus, .gpfocus, :has(:is(input, textarea):focus))::after {
+  border-radius: inherit !important;
+  animation: none !important;
+}
+/* Interruptor: el mismo que en Ajustes. */
+._OQolZjqs_Track { background: rgba(255, 255, 255, 0.14) !important; }
+._OQolZjqs_Handle { background: #d6d6d6 !important; }
+._OQolZjqs_Root:is(:hover, :focus, .gpfocus) { outline: none !important; }
+/* Desplegables y campos: esquinas suaves y sin sombra. */
+._DfHxkge7_ControlBox {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+/* Logros, también con grupos por DLC: negro, sin tarjetas azules, y el progreso en oro, el color de
+   las recompensas. El tono del tema queda para lo que se pulsa. */
+._ZFflqijI_AchievementsPage {
+  --color-blue-8: var(--obs-reward) !important;
+  --color-blue-9: var(--obs-reward) !important;
+  --color-blue-10: rgba(255, 255, 255, 0.55) !important;
+  --color-plum-8: rgba(255, 255, 255, 0.22) !important;
+  --color-plum-10: var(--obs-reward) !important;
+  --achievement-progress-bar-background: rgba(255, 255, 255, 0.14);
+  --achievement-progress-bar-foreground: var(--obs-reward);
+}
+/* Resumen: la barra que reúne todos los grupos, con un corte negro entre el juego y cada DLC. */
+._ZFflqijI_AchievementsPage [style*="--grid-area: header"] > div {
+  background: rgba(0, 0, 0, 0.55) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+._ZFflqijI_AchievementsPage [style*="--grid-area: header"] > div > div { background: transparent !important; }
+._ZFflqijI_AchievementsPage div:has(> ._Q5QvnK5Z_Unlocked) {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+}
+._Q5QvnK5Z_Unlocked + ._Q5QvnK5Z_Unlocked { box-shadow: -2px 0 0 #000; }
+._ZFflqijI_AchievementsPage ._hZCRXDi9_Container { border-radius: 8px !important; }
+._ZFflqijI_AchievementsPage ._ZFflqijI_HeaderImage { border-radius: 0 !important; }
+/* Amigos que juegan. */
+:is(._zcLRY5Gq_FriendCompareBox, ._zcLRY5Gq_FriendCompareBoxOpen, ._zcLRY5Gq_FriendCompareBoxSm) {
+  background: var(--obs-surface) !important;
+  border-radius: 14px !important;
+}
+/* Cabecera de cada grupo (juego base, DLC): superficie del tema, sin degradado ni dibujos en marcha. */
+._ZKXx8cbr_AchievementsTable [data-index] > div > div:has(> [tabindex] > ._AVph9ov7_GroupAchievementRibbon) {
+  background: var(--obs-surface) !important;
+  border-radius: 14px !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+._ZKXx8cbr_AchievementsTable [data-index] > div > div > [tabindex]:has(> ._AVph9ov7_GroupAchievementRibbon) { border-radius: 14px !important; }
+._RDLNG70B_CompletionBackgroundIcons,
+._RDLNG70B_CompletionBackgroundLayer,
+._AVph9ov7_AwardSparkles,
+._AVph9ov7_Shine { display: none !important; }
+/* Títulos de sección: la voz tranquila de Ajustes. Steam los trae ya escritos en mayúsculas; en alemán
+   se dejan, porque ahí la mayúscula de los nombres es ortografía. */
+._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child {
+  display: block;
+  font-size: var(--obs-fs-section) !important;
+  font-weight: 600 !important;
+}
+:root:not([lang^="de"]) :is(._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child,
+    ._ZFflqijI_AchievementsPage ._RDLNG70B_RecentRibbon ~ *, ._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:first-child) {
+  text-transform: lowercase;
+}
+:root:not([lang^="de"]) :is(._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child,
+    ._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:first-child)::first-letter {
+  text-transform: uppercase;
+}
+/* Cada logro: sin raya; con el foco, la fila se aclara y el anillo va por dentro, sin pisar el título
+   de la sección ni la fila de al lado. */
+._ZKXx8cbr_AchievementRow {
+  border-bottom-color: transparent !important;
+  border-radius: 12px !important;
+}
+._ZKXx8cbr_AchievementRow:is(:focus, .gpfocus) { background: var(--obs-focus-bg) !important; }
+._ZKXx8cbr_AchievementRow:is(:focus, .gpfocus)::after { outline-offset: -1.5px !important; }
+._rhu9ksrk_Icon { border-radius: 8px !important; box-shadow: none !important; }
+/* Los raros traían un halo dorado que gira sin parar: queda un filo de oro. */
+:is(._rhu9ksrk_RareAchievementIconGlowContainerRoot, ._rhu9ksrk_RareAchievementIconGlowContainer) { display: none !important; }
+._rhu9ksrk_IconGlow {
+  border-radius: 8px !important;
+  box-shadow: 0 0 0 1.5px var(--obs-reward) !important;
+}
+/* Medallas: las de Steam traen el azul escrito dentro del dibujo. Sin completar, en gris claro. */
+._AVph9ov7_CompletionAward path:not([fill="white"], [fill="#fff"]) { fill: var(--obs-reward) !important; }
+._AVph9ov7_GroupAchievementRibbon:not(._AVph9ov7_Complete) { --ribbon-color: rgba(255, 255, 255, 0.3) !important; }
+/* Barra superior: Steam la oscurece poco a poco al bajar y, a medio camino, los textos de la lista se
+   leían por debajo del reloj. Aquí llega antes al negro. */
+:root:has(._ZFflqijI_AchievementsPage) .header_Header_1E_SL::before {
+  opacity: calc(var(--gamepadui-header-background-opacity) * 6) !important;
+}
+/* Sus desplegables abiertos: como los menús contextuales (panel redondeado, anillo y texto blanco), en
+   lugar de una fila blanca. La opción elegida, en blanco; las demás, atenuadas. */
+[role="listbox"][data-floating-ui-focusable] {
+  padding: 6px !important;
+  border-radius: 16px !important;
+  background: #141414 !important;
+}
+[role="listbox"][data-floating-ui-focusable] [role="option"] {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  border-radius: 10px !important;
+}
+[role="listbox"][data-floating-ui-focusable] [role="option"][data-selected="true"] { color: #fff !important; }
+[role="listbox"][data-floating-ui-focusable] [role="option"]:is(:focus, .gpfocus, :hover) { color: var(--obs-focus-fg) !important; }
+[role="listbox"][data-floating-ui-focusable] [role="option"]:is(:focus, .gpfocus) {
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: -1.5px !important;
+}
+[role="listbox"][data-floating-ui-focusable] [role="separator"] { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* Mayúsculas sueltas que quedaban: almacenamiento, descargas, familia, búsqueda y notificaciones. */
+.contentmanagement_DriveSize_5bG9I,
+.contentmanagement_DriveName_1rihl,
+.contentmanagement_DriveUsageText_1DFCG,
+.contentmanagement_DriveUsageNumber_181OY,
+.contentmanagement_AppUsageValue_2B8dj,
+.contentmanagement_AppSize_mohK9,
+.familysharedcomponents_RoleName_3rvHm,
+.downloads_AutoUpdateHours_117rQ,
+.downloads_Value_1dHjj,
+.downloads_SectionItemWrapper_21P7c *,
+.gamepadsearch_Description_3RDew,
+.notificationssettings_Sound_3bHXG,
+.notificationssettings_Sound_3bHXG * {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+/* Desplegables de ajustes: Steam los para en la mitad de la fila y cortaba valores como
+   «Configuración global (1280x800)». Un poco más de sitio; solo lo usa el que lo necesita. */
+.gamepadpagedsettings_PagedSettingDialog_ContentColumn_3JPle ._EifR99lo_FieldRightColumn:has(.DialogDropDown_CurrentDisplay) { max-width: 60% !important; }
+/* Descargas: «A continuación» y «Programadas», con la voz de los demás títulos de sección. */
+.downloads_TitleAndCount_ROxNr,
+.downloads_Title_TK9wv {
+  font-size: var(--obs-fs-section) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+/* Amigos: el título de grupo enfocado llevaba el relleno gris de Steam; como el resto, solo el anillo. */
+.friendlist .groupName { border-radius: 10px !important; }
+.friendlist .groupName.gpfocus {
+  background: transparent !important;
+  color: var(--obs-focus-fg) !important;
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: -1.5px !important;
+}
+/* Logros fijados: Steam los mete en un recuadro de esquinas rectas; como las demás tarjetas. */
+._ZKXx8cbr_AchievementsTable:not(:has([data-index])) {
+  background: var(--obs-surface) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+:root:not([lang^="de"]) ._ZKXx8cbr_AchievementsTable:not(:has([data-index])) > span:first-child {
+  display: block;
+  text-transform: lowercase;
+}
+:root:not([lang^="de"]) ._ZKXx8cbr_AchievementsTable:not(:has([data-index])) > span:first-child::first-letter { text-transform: uppercase; }
+/* Comparar con un amigo: quien tiene el logro, con filo de oro en vez de azul; la línea, neutra. */
+._ZKXx8cbr_AvatarAchievement { border-color: var(--obs-reward) !important; }
+:is(._zcLRY5Gq_FriendCompareBox, ._zcLRY5Gq_FriendCompareBoxOpen, ._zcLRY5Gq_FriendCompareBoxSm) :is([role="separator"], hr) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+/* Amigos: «Añadir amigo» y las pestañas de la lista no mostraban nada al enfocarlas. */
+.friendListButton.AddFriendButton.gpfocus,
+.FriendsListTab.gpfocus {
+  border-radius: 10px !important;
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: -1.5px !important;
+}

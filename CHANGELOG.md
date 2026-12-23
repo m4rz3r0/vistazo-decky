@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.22.0](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.0) — Unreleased
+
+### Fixed
+
+- Obsidiana 1.32 covers Steam's rebuilt achievements page, including games with separate sets for their DLC: progress in gold, no blue cards, the theme's focus ring, and readable titles. The screens Steam moves to the same components later take the theme's colours too.
+- Steam's top bar and other text are no longer dimmed by theme rules that had started to match unrelated elements.
+- The game page no longer leaves the "Players" column empty, or suggests the wrong achievements, the first time a game is opened.
+- On the home, down from Steam's top bar goes back to the covers instead of stopping at the friends corner.
+- The clock, "Last session" and "Play time" stay readable over bright art.
+- Settings menus with long values are no longer cut short.
+- The friends list shows the focus ring on its tabs, its group titles and "Add friend".
+- The theme's large text option also applies to the achievements page.
+
+### Changed
+
+- On the home, Steam's search box opens beside the friends corner instead of covering it.
+- The achievements block on the game page shows how many sets are finished, and is marked by the same focus ring as everything else, so the medal keeps its colour.
+- Storage, downloads, family and search labels are in sentence case.
+
+### Theme diagnostics
+
+- `node tools/theme-check.mjs --scan` also lists theme classes that match an unusually large number of elements, the sign of a class that Steam now uses for something else.
+
 ## [0.21.5](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.21.5) — 2026-12-20
 
 ### Fixed

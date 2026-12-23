@@ -5,6 +5,7 @@ import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AchievementSummary,
+  achievementSets,
   ProtonTier,
   cachedAchievements,
   cachedProton,
@@ -396,13 +397,19 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // A failed refresh keeps what is already on screen.
   useEffect(() => {
     let alive = true;
-    loadAchievements(appid).then((a) => {
-      if (!alive) return;
-      if (a !== undefined) setAch(a);
-      setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // How many players have each achievement may come a moment after the achievements themselves.
+    const read = (again: number) =>
+      loadAchievements(appid).then((a) => {
+        if (!alive) return;
+        if (a !== undefined) setAch(a);
+        setAchFailed(a === undefined && cachedAchievements(appid) === undefined);
+        if (a && !a.rated && again > 0) timer = setTimeout(() => read(again - 1), 1500);
+      });
+    read(4);
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
   }, [appid]);
 
@@ -424,6 +431,8 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // when they are all that is left a line says so instead of a row of blank tiles.
   const next = ach ? ach.next.filter((a) => !a.hidden) : [];
   const left = ach ? ach.total - ach.achieved : 0;
+  const listed = next.length > 0 ? next : ach?.rarest ? [ach.rarest] : [];
+  const sets = ach ? achievementSets(appid) : null;
   const cells: { label: string; value: any }[] = [];
   if (facts.tags.length) cells.push({ label: t.genre, value: facts.tags.join(", ") });
   if (facts.year) cells.push({ label: t.year, value: facts.year });
@@ -481,6 +490,7 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
                 </div>
                 <div className="vz-ach-label">
                   {ach.achieved === ach.total ? t.platinum : t.achievements}
+                  {sets && ` · ${t.setsDone(sets.done, sets.total)}`}
                 </div>
               </div>
             </div>
@@ -489,13 +499,13 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
             {next.length === 0 && (
               <div className="vz-ach-note">{left > 0 ? t.hiddenLeft(left) : t.allEarned}</div>
             )}
-            {(next.length > 0 || ach.rarest) && (
+            {listed.length > 0 && (
               <ul className="vz-next">
                 <li className="vz-next-cap">
                   <span>{next.length > 0 ? t.upNext : t.rarest}</span>
-                  <span>{t.players}</span>
+                  {listed.some((a) => a.globalPercent > 0) && <span>{t.players}</span>}
                 </li>
-                {(next.length > 0 ? next : [ach.rarest!]).map((a) => (
+                {listed.map((a) => (
                   <li className="vz-next-item" key={a.id}>
                     {a.image ? (
                       <img className={`vz-icon${a.achieved ? " vz-earned" : ""}`} src={a.image} alt="" />

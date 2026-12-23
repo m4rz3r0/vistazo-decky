@@ -345,11 +345,9 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
   transition: outline-color calc(260ms * var(--vh-motion)) cubic-bezier(0.3, 0, 0.3, 1),
     outline-offset 0s linear calc(260ms * var(--vh-motion));
 }
-/* Steam's search box opens over the corner when it is selected: the corner steps aside meanwhile. */
-:root:has(input[type="search"]:is(.gpfocus, :focus)) .vh-friends {
-  opacity: 0;
-  pointer-events: none;
-}
+/* Steam's search box opens leftwards from its magnifying glass, all the way to the edge. Here it
+   stops short of the corner (which takes up to 115 px, with three digits of friends): both show. */
+html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px !important; }
 /* Selected: a fine ring in the theme's tone, the same focus as a settings row. */
 .vh-friends.gpfocus {
   color: var(--vh-text);
