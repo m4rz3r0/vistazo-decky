@@ -479,7 +479,7 @@ const Cover = memo(
     a.onShow === b.onShow,
 );
 
-export function Home() {
+export function Home({ handedOver }: { handedOver?: boolean }) {
   // Add-ons bring shelves and games too: read again when they say something changed.
   const addonsRound = useAddons();
   const shelves = activeShelves(useSettings().shelves);
@@ -548,6 +548,8 @@ export function Home() {
     };
   }, []);
   useEffect(() => {
+    // Taking over from an older copy isn't a start of Steam: the focus may be in a menu, so it isn't taken.
+    if (handedOver) wokeOnce = true;
     if (!hasGames || wokeOnce || Router.MainRunningApp) return;
     const timer = setTimeout(() => {
       wokeOnce = true;

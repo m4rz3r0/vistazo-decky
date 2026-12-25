@@ -4,7 +4,7 @@
 // - No boxes, borders, blur or glow: hierarchy comes from brightness and size alone.
 // - One accent (lime, or the Obsidiana theme's colour) marks what is focused; the open shelf is white.
 // - Motion only answers the player's input.
-import { topBar, topSearch } from "../topBar";
+import { topBar } from "../topBar";
 
 export const homeCss = `
 html[data-vh-home] ${topBar}::before { background: transparent !important; backdrop-filter: none !important; }
@@ -348,6 +348,9 @@ html[data-vh-home] ${topBar}::before { background: transparent !important; backd
 /* Steam's search box opens leftwards from its magnifying glass, all the way to the edge. Here it
    stops short of the corner (which takes up to 115 px, with three digits of friends): both show. */
 html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px !important; }
+/* Selected, the corner also shows the status in words; a mouse can open the box meanwhile.
+   (A :has() on the page is costly, but this sheet is only there while the home is open.) */
+html[data-vh-home]:has(.vh-friends.gpfocus) ${topBar} > :has(> input[type="search"]) { margin-left: 250px !important; }
 /* Selected: a fine ring in the theme's tone, the same focus as a settings row. */
 .vh-friends.gpfocus {
   color: var(--vh-text);
@@ -393,7 +396,4 @@ html[data-vh-home] ${topBar} > :has(> input[type="search"]) { margin-left: 118px
   font-size: 14px;
   opacity: 0.6;
 }
-/* Steam's top bar keeps an empty, clickable strip across its middle, over the friends corner: the
-   pointer must reach the corner through it. */
-html[data-vh-home] ${topSearch}:empty:not(:focus):not(.gpfocus) { pointer-events: none; }
 `;

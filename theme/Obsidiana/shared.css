@@ -721,6 +721,8 @@ button.DialogButton.gamepaddialog_Button_1kn70 > div[style*="min-width: 180px"] 
 .searchbar_SearchFieldBackground_3F4YR {
   clip-path: inset(5px 6px 5px 8px round 12px);
 }
+/* Con el ratón encima, Steam pinta además toda la franja de gris: basta la píldora. */
+:is(.searchbar_SearchAndTitleContainer_17M8g, .xoD0HmS4Uks-):is(.searchbar_ShowingSearch_NMb_F, ._1W2RNq2s5io-):hover { background-color: transparent !important; }
 /* Colecciones: el nombre tal cual se escribió, sin mayúsculas espaciadas, y partido si no cabe. */
 .allcollections_CollectionLabel_1J1LQ {
   text-transform: none !important;

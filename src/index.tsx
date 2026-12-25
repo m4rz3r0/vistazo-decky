@@ -5,7 +5,7 @@ import {
   createReactTreePatcher,
   findInReactTree,
 } from "@decky/ui";
-import { createElement } from "react";
+import { createElement, useEffect, useState } from "react";
 import { Panel, RowActions } from "./Panel";
 import { watchHeader } from "./header";
 import { AddonPage, watchAddonGames } from "./AddonPage";
@@ -32,6 +32,8 @@ function isSteamGame(overview: any): boolean {
 // wrappers may still sit on mounted elements, so they turn into pass-throughs.
 const MARK = Symbol("vistazo");
 let active = true;
+// Set while the open home, drawn through this copy's wrapper, shows a newer copy's screen.
+let homeTaken = false;
 const isOurs = (x: any) => !!x && x[MARK] === true;
 const ours = <T,>(x: T): T => {
   (x as any)[MARK] = true;
@@ -52,7 +54,7 @@ function wrapType(el: any, tag: string, after: After) {
   let w = cache.get(orig);
   if (!w) {
     const run = (props: any, out: any) => {
-      if (!active) return out;
+      if (!active && !(tag === "home" && homeTaken)) return out;
       try {
         return after(props, out);
       } catch (e) {
@@ -263,8 +265,30 @@ const isHomeFrame = (x: any) =>
   x?.props?.headerVisibility !== undefined && x?.props?.children;
 
 // If our screen fails to draw (a Steam update moved something it reads), Steam's own shows instead.
+// An update loads a new copy of Vistazo while the home may be open, and Steam keeps the old copy's
+// screen up until the player leaves it. So each copy announces its home, and the open one hands over.
+// No screen in the announcement: that copy is going away, and Steam's own home may come back.
+const HOME_READY = "vistazo-home-ready";
+const announceHome = (detail: unknown) => window.dispatchEvent(new CustomEvent(HOME_READY, { detail }));
 function HomeSwitch({ steam }: { steam: any }) {
-  return createElement(Guard, { name: "home", fallback: steam }, createElement(Home));
+  const [shown, setShown] = useState({ screen: Home as any, round: 0 });
+  useEffect(() => {
+    const take = (e: any) => {
+      homeTaken = !!e.detail;
+      if (homeTaken) setShown((was) => ({ screen: e.detail, round: was.round + 1 }));
+    };
+    window.addEventListener(HOME_READY, take);
+    return () => {
+      window.removeEventListener(HOME_READY, take);
+      homeTaken = false;
+    };
+  }, []);
+  return createElement(
+    Guard,
+    { name: "home", key: shown.round, fallback: steam },
+    // The update is usually started from the quick access menu: the focus stays there.
+    createElement(shown.screen, { handedOver: shown.round > 0 }),
+  );
 }
 function TabsSwitch({ own, appid, sticky, children }: {
   own: boolean; appid: number; sticky: boolean; children?: any;
@@ -352,6 +376,7 @@ export default definePlugin(() => {
   const stopOwn = watchAddonGames((appid) => !!ownerOf(appid));
   const stopHeader = watchHeader();
   const content = <SettingsPanel />;
+  announceHome(Home);
   return {
     name: "Vistazo",
     titleView: <div>Vistazo</div>,
@@ -359,6 +384,7 @@ export default definePlugin(() => {
     icon: <GlanceIcon />,
     onDismount() {
       active = false;
+      announceHome(null);
       markUnloaded();
       removeSounds();
       stopWatching();

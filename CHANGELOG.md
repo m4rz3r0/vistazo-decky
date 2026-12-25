@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.22.1](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.1) — 2026-12-25
+
+### Fixed
+
+- With a mouse, Steam's search box no longer turns the whole top bar grey: only the rounded box shows (Obsidiana 1.33).
+- On the home, clicking the search box with a mouse opens it.
+- On the home, the search box also leaves room for the friends corner while it is selected and shows your status.
+- Updating Vistazo with the home open shows the new home at once instead of keeping the old one until you leave it. This works for updates from this version on: after installing this one, leave the home and come back.
+
 ## [0.22.0](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.0) — 2026-12-23
 
 ### Fixed
