@@ -13,12 +13,15 @@ The selected game fills the screen with its art. Your games sit below on shelves
 your Steam collections. <kbd>L1</kbd> <kbd>R1</kbd> move between them (on a keyboard, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, or Steam's own <kbd>F6</kbd> <kbd>F7</kbd>), <kbd>A</kbd> plays, <kbd>X</kbd> opens the game page and <kbd>Y</kbd> the full library.
 
 On a PC the mouse works too: whatever is under the pointer gets selected, a click does what <kbd>A</kbd> does, the wheel
-runs along the shelf and clicking a shelf's name opens it. The game page works the same with its buttons.
+runs along the shelf, clicking a shelf's name opens it and the right button brings up the game's options: its page, the
+store, the Workshop and uninstall (on a gamepad, the menu button). On a keyboard, <kbd>Home</kbd> and <kbd>End</kbd> go
+to the ends, a letter jumps to the next game that starts with it, and <kbd>Delete</kbd> uninstalls it, asking first.
 
 ## Game page
 
 Achievements, facts and the Deck and ProtonDB verdicts on the first screen, no tabs. Press <kbd>A</kbd> on the
-achievements for the full list.
+achievements for the full list. <kbd>X</kbd> opens the store page and <kbd>Y</kbd> the Workshop, if it has one (on a
+keyboard, <kbd>F3</kbd> and <kbd>F4</kbd>), and the bin beside the settings uninstalls the game.
 
 Retro games from [RomM](https://github.com/rommapp/romm) get the same page, whether their entry comes from Vistazo's
 RomM add-on or from [Tender](https://github.com/danielcopper/romm-tender). With the RomM add-on, the achievements you

@@ -1,10 +1,11 @@
 import { Focusable, ModalRoot, appActionButtonClasses, showModal } from "@decky/ui";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Addon, AddonAchievement, AddonFile, AddonGame, useAddons } from "./addons";
-import { medal, noteCount } from "./data";
+import { formatSize, medal, noteCount } from "./data";
+import { followMouse } from "./focus";
 import { num, t } from "./i18n";
 import { isUnloaded } from "./lifecycle";
-import { ACTIONS_CSS, Actions, Ring, fitPanel, formatSize, markPage, pageOf, useActions } from "./Panel";
+import { ACTIONS_CSS, Actions, Ring, fitPanel, markPage, pageOf, useActions } from "./Panel";
 import { safe } from "./safe";
 import { wordInSpanish } from "./retroText";
 import { pageCss } from "./styles";
@@ -138,6 +139,12 @@ export const AddonPage = memo(function AddonPage({ appid, addon }: { appid: numb
       ro.disconnect();
       markPage(el, false);
     };
+  }, []);
+
+  // The mouse on a desktop, as on a Steam game's page.
+  useEffect(() => {
+    const host = root.current?.closest<HTMLElement>("[data-vz-host]");
+    return host ? followMouse(host, pageOf(host) ?? host) : undefined;
   }, []);
 
   const name = String(safe(() => appStore.GetAppOverviewByAppID(appid)?.display_name, "") ?? "");

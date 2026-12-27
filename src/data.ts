@@ -1,5 +1,5 @@
 import { safe } from "./safe";
-import { t } from "./i18n";
+import { num, t } from "./i18n";
 import { fetchNoCors } from "@decky/api";
 import { isUnloaded } from "./lifecycle";
 import { ownerOf } from "./addons";
@@ -38,6 +38,13 @@ export function achievementSets(appid: number): { done: number; total: number } 
   const total = sum(p?.groups_total_base, p?.groups_total_dlc);
   if (total < 2) return null;
   return { done: Math.min(total, sum(p.groups_completed_base, p.groups_completed_dlc)), total };
+}
+
+export function formatSize(bytes: number): string | null {
+  if (!bytes) return null;
+  const gb = bytes / 1024 ** 3;
+  if (gb >= 1) return `${num(gb, 1)} GB`;
+  return `${num(Math.round(bytes / 1024 ** 2))} MB`;
 }
 
 export interface GameFacts {

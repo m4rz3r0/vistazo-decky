@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.23.0](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.23.0) — 2026-12-27
+
+### Added
+
+- Uninstall from the game page: a bin beside the settings button, on Steam games installed on this machine. It asks first, with Cancel already selected.
+- On a Steam game's page, X opens its store page and Y its Workshop, when it has one. With a keyboard, F3 and F4. The foot of the screen says so.
+- On the home, the menu button (F9, or a right click) opens a game's options: its page, the store, the Workshop and uninstall.
+- On the home with a keyboard: Home and End go to the ends of the shelf, a letter jumps to the next game that starts with it, and Delete uninstalls, after asking. Delete works on the game page too.
+
+### Fixed
+
+- With a mouse, whatever is under the pointer is marked everywhere in Big Picture: settings, achievements, library, menus and dialogs. Before, most of it showed nothing, or Steam's grey, while the last selection stayed lit.
+- A click on an empty part of the home or of a game page no longer leaves the keyboard without a selection.
+- On the home, the wheel moves the shelf from anywhere on the screen, not only over the covers.
+- Obsidiana 1.34, with a gamepad as well: the focus ring is no longer cut at the sides of a game's properties, on storage drives and on notifications, or drawn twice on family members and text fields.
+- The main button of a dialog shows the ring when it is selected, and so do the switches on the achievements page.
+- The check boxes in the library filters can be seen again.
+
 ## [0.22.1](https://github.com/m4rz3r0/vistazo-decky/releases/tag/v0.22.1) — 2026-12-25
 
 ### Fixed

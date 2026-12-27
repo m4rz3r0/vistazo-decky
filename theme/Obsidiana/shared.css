@@ -1153,15 +1153,27 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
 :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocus,
 .friend.gpfocus,
 ._L9JpLJcP_RecordingModeOption.gpfocus,
-.familysharedcomponents_FamilyMemberRow_3QkkY.gpfocus,
 :is(.downloads_SectionItem_1VNuY, .JrWOCrOivs0-).gpfocus,
 .accountpanel_AccountPanelPage_2KuyU > :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocus,
 .standardtemplates_PinnedTemplate_2eBei.gpfocus,
 .standardtemplates_StandardTemplateContainer_1adpx.gpfocus,
 .gpfocus > .achievementsheader_StatsBlock__gDkI,
-:is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocuswithin:not(:has(button.DialogButton.gpfocus)),
+:is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocuswithin:not(:has(:is(button.DialogButton, .DialogInput).gpfocus)),
 :is(.downloads_SectionItem_1VNuY, .JrWOCrOivs0-).gpfocuswithin,
 .accountpanel_AccountPanelPage_2KuyU > :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocuswithin {
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: var(--obs-ring-gap) !important;
+}
+/* Las filas de ajustes ocupan todo el ancho y en Propiedades su contenedor recorta lo que sobresale:
+   el anillo perdía los lados. Va por dentro, en el borde de la propia fila. */
+:is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocus,
+:is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocuswithin:not(:has(:is(button.DialogButton, .DialogInput).gpfocus)),
+.accountpanel_AccountPanelPage_2KuyU > :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocus,
+.accountpanel_AccountPanelPage_2KuyU > :is(.gamepaddialog_Field_S-_La, .kwxrGJQL5-4-).gpfocuswithin {
+  outline-offset: -1.5px !important;
+}
+/* El botón principal ya va relleno del tono: sin el anillo no se sabía si era el elegido. */
+button.gamepaddialog_Button_1kn70.DialogButton.Primary.gpfocus {
   outline: 1.5px solid var(--obs-ring) !important;
   outline-offset: var(--obs-ring-gap) !important;
 }
@@ -1182,8 +1194,11 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   color: var(--obs-focus-fg) !important;
   fill: var(--obs-focus-fg) !important;
 }
-/* Listas que recortan lo que sobresale (menú de Steam, amigos): el anillo va por dentro. */
+/* Listas que recortan lo que sobresale (menú de Steam, amigos, notificaciones): el anillo va por dentro. */
 :is(.mainmenu_Item_2w9Tp, .K8qCeOKfwRI-).gpfocus,
+.standardtemplates_PinnedTemplate_2eBei.gpfocus,
+.standardtemplates_StandardTemplateContainer_1adpx.gpfocus,
+.shorttemplates_StandardTemplateContainer_3y65Y.gpfocus,
 .friend.gpfocus {
   outline-offset: -1.5px !important;
 }
@@ -1221,6 +1236,18 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   color: var(--obs-focus-fg) !important;
   fill: var(--obs-focus-fg) !important;
 }
+/* Casillas: Steam las pinta de negro translúcido y sobre negro no se veían. */
+.DialogCheckbox {
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4) !important;
+  border-radius: 4px !important;
+}
+.DialogCheckbox_Container { border-radius: 10px; }
+.DialogCheckbox_Container.gpfocus {
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: 0 !important;
+}
+.DialogCheckbox svg :is(path, polyline, line)[stroke] { stroke: var(--obs-accent) !important; }
 /* Filtros de la biblioteca: negro, sin marco, filas sin caja y foco con anillo. */
 .steamdeckcompatfilter_CompatFilterDialog_21qvB { background: #000 !important; border: 0 !important; }
 .steamdeckcompatfilter_CompatFilterDialogRow_O7cW3,
@@ -1244,7 +1271,7 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   background: var(--obs-focus-bg) !important;
   color: var(--obs-focus-fg) !important;
   outline: 1.5px solid var(--obs-ring) !important;
-  outline-offset: var(--obs-ring-gap) !important;
+  outline-offset: -1.5px !important; /* su fila recorta lo que sobresale por arriba */
 }
 :is(.contentmanagement_InstallFolder_12aBP, .z0k0gBV8FBA-).gpfocus * { color: var(--obs-focus-fg) !important; }
 .contentmanagement_AppBody_2RCSU.gpfocus {
@@ -1331,6 +1358,8 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   outline-offset: var(--obs-ring-gap) !important;
   border-radius: 10px !important;
 }
+/* En el menú rápido (notificaciones) el panel recorta a los lados: por dentro. */
+[id^="quickaccess_content_"] .focusring_FocusRing_1IZrQ { outline-offset: -1.5px !important; }
 /* Multimedia: cada miniatura llena su celda redondeada (antes las de otra proporción quedaban cuadradas). */
 :is(._wEPhzApt_ListItem, [role="button"][style*="--listItemAspectRatio"]:has(> img)) > img {
   height: 100% !important;
@@ -1581,7 +1610,11 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
 /* Interruptor: el mismo que en Ajustes. */
 ._OQolZjqs_Track { background: rgba(255, 255, 255, 0.14) !important; }
 ._OQolZjqs_Handle { background: #d6d6d6 !important; }
-._OQolZjqs_Root:is(:hover, :focus, .gpfocus) { outline: none !important; }
+._OQolZjqs_Root:hover { outline: none !important; }
+._OQolZjqs_Root:is(:focus, .gpfocus) {
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: var(--obs-ring-gap) !important;
+}
 /* Desplegables y campos: esquinas suaves y sin sombra. */
 ._DfHxkge7_ControlBox {
   border-radius: 10px !important;
@@ -1645,6 +1678,8 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
     ._ZFflqijI_AchievementsPage div:has(> ._RDLNG70B_RecentRibbon) + div > span:first-child)::first-letter {
   text-transform: uppercase;
 }
+/* El título de sección se separa un poco de la fila de debajo, para que su anillo no lo roce. */
+._ZKXx8cbr_AchievementsTable [data-index] > div > span:only-child { transform: translateY(-5px); }
 /* Cada logro: sin raya; con el foco, la fila se aclara y el anillo va por dentro, sin pisar el título
    de la sección ni la fila de al lado. */
 ._ZKXx8cbr_AchievementRow {
@@ -1750,3 +1785,27 @@ button.DialogButton.gamepaddialog_Button_1kn70.gpfocus[style*="width: 40px"][sty
   outline: 1.5px solid var(--obs-ring) !important;
   outline-offset: -1.5px !important;
 }
+
+/* ===== Ratón =====
+   Vistazo marca con .gpfocus lo que está bajo el puntero, así que todo lo de arriba vale también para
+   el ratón, y pone estos dos atributos: data-vz-pointer en la página mientras el ratón manda, y
+   data-vz-ring en lo que con mando llevaría el anillo que dibuja Steam aparte. */
+[data-vz-pointer] .focusring_FocusRing_1IZrQ { display: none !important; }
+/* Sin !important: donde una regla de arriba ya pone el anillo a su manera (por dentro, p. ej.), manda. */
+[data-vz-pointer] [data-vz-ring].gpfocus {
+  outline: 1.5px solid var(--obs-ring);
+  outline-offset: var(--obs-ring-gap);
+}
+/* El menú rápido recorta a los lados. */
+[data-vz-pointer] [id^="quickaccess_content_"] [data-vz-ring].gpfocus { outline-offset: -1.5px; }
+/* Los campos de texto nuevos llevan el anillo en su caja, y Steam solo lo dibuja al escribir en ellos. */
+[data-vz-pointer] ._DfHxkge7_ControlBox:has(:is(input, textarea).gpfocus) {
+  outline: 1.5px solid var(--obs-ring) !important;
+  outline-offset: -1.5px !important;
+}
+/* Un enlace ya se subraya al pasar por encima. */
+[data-vz-pointer] :is(a, [role="link"])[data-vz-ring].gpfocus { outline: none; }
+/* Lo último que se eligió con mando o teclado no se queda encendido a la vez. */
+[data-vz-pointer] :focus:not(.gpfocus, input, textarea),
+[data-vz-pointer] :focus:not(.gpfocus, input, textarea)::after { outline-color: transparent !important; }
+[data-vz-pointer] ._ZKXx8cbr_AchievementRow:focus:not(.gpfocus) { background: transparent !important; }

@@ -13,12 +13,15 @@ El juego elegido llena la pantalla con su arte. Debajo, tus juegos en estanterí
 cualquiera de tus colecciones de Steam. <kbd>L1</kbd> <kbd>R1</kbd> pasan de una a otra (con teclado, <kbd>Re Pág</kbd> <kbd>Av Pág</kbd>, o las propias de Steam, <kbd>F6</kbd> <kbd>F7</kbd>), <kbd>A</kbd> juega, <kbd>X</kbd> abre la ficha y <kbd>Y</kbd> la biblioteca.
 
 En un PC también va con ratón: lo que queda bajo el puntero se selecciona, un clic hace lo mismo que <kbd>A</kbd>, la rueda
-recorre la estantería y un clic en su nombre la abre. En la ficha, igual con sus botones.
+recorre la estantería, un clic en su nombre la abre y el botón derecho saca las opciones del juego: ficha, tienda, Workshop
+y desinstalar (con mando, el botón de menú). Con teclado, <kbd>Inicio</kbd> y <kbd>Fin</kbd> van a los extremos, una letra
+salta al siguiente juego que empieza por ella y <kbd>Supr</kbd> lo desinstala, preguntando antes.
 
 ## Ficha
 
 Logros, datos y los veredictos de Deck y ProtonDB en la primera pantalla, sin pestañas. <kbd>A</kbd> sobre los logros abre
-la lista completa.
+la lista completa. <kbd>X</kbd> abre la página de la tienda e <kbd>Y</kbd> el Workshop, si lo tiene (con teclado, <kbd>F3</kbd> y
+<kbd>F4</kbd>), y la papelera, junto a los ajustes, desinstala el juego.
 
 Los juegos retro de [RomM](https://github.com/rommapp/romm) tienen la misma ficha, tanto si su entrada la crea el
 complemento de RomM de Vistazo como si viene de [Tender](https://github.com/danielcopper/romm-tender). Con el

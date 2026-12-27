@@ -31,6 +31,7 @@ import { useAddons } from "../addons";
 import { useSettings } from "../settings";
 import { AchievementCount, DAY, Medal, loadCount, medal, runningAppIds, savedCount } from "../data";
 import { PlatinumIcon } from "../gem";
+import { askUninstall, canUninstall, hasWorkshop, onUninstalled, openStore, openWorkshop, plainKey } from "../gameActions";
 
 // Steam's input source (EFocusSource-like): 1 gamepad, 2 keyboard. Anything else (mouse, touch)
 // leaves the last of the two in place, so the hints do not flicker while the mouse moves.
@@ -414,6 +415,37 @@ function centerInRow(e: any): void {
 const openPage = (appid: number) => Navigation.Navigate(`/library/app/${appid}`);
 const openLibrary = () => Navigation.Navigate("/library");
 
+// What else can be done with a Steam game, without going through its page: the menu button, or the
+// right mouse button.
+function openGameMenu(game: Game, e?: any) {
+  e?.preventDefault?.();
+  const id = game.appid;
+  showContextMenu(
+    <Menu label={game.name}>
+      <MenuItem onSelected={() => openPage(id)}>{t.gamePage}</MenuItem>
+      <MenuItem onSelected={() => openStore(id)}>{t.storePage}</MenuItem>
+      {hasWorkshop(id) && <MenuItem onSelected={() => openWorkshop(id)}>{t.workshop}</MenuItem>}
+      {canUninstall(id) && (
+        <MenuItem tone="destructive" onSelected={() => askUninstall(id)}>
+          {t.uninstall}
+        </MenuItem>
+      )}
+    </Menu>,
+    e?.currentTarget ?? window,
+  );
+}
+
+// The next cover, after `from`, of a game whose name starts with what was typed; round to the start.
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function nextByLetter(names: string[], from: number, letter: string): number {
+  const want = plain(letter);
+  for (let i = 1; i <= names.length; i++) {
+    const at = (from + i + names.length) % names.length;
+    if (plain(names[at]).startsWith(want)) return at;
+  }
+  return -1;
+}
+
 // One cover. Memoised: moving along the row changes which game is on show, not the covers, so a
 // held stick draws nothing but the game that was reached.
 // A and X: Steam games play (or go back to the running game) and open their page, swapped if the
@@ -451,6 +483,11 @@ const Cover = memo(
         onSecondaryActionDescription={x?.label}
         onOptionsButton={openLibrary}
         onOptionsActionDescription={t.fullLibrary}
+        {...(game.steam && {
+          onMenuButton: (e: any) => openGameMenu(game, e),
+          onMenuActionDescription: t.gameOptions,
+          onContextMenu: (e: any) => openGameMenu(game, e),
+        })}
       >
         <Img
           srcs={portraitUrls(game)}
@@ -507,11 +544,13 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
         ? [setTimeout(reload, 3000), setTimeout(reload, 10000)]
         : [];
     void addonsRound;
+    const stop = onUninstalled(reload);
     const doc = titleRef.current?.ownerDocument ?? document;
     const onVisible = () => !doc.hidden && reload();
     doc.addEventListener("visibilitychange", onVisible);
     return () => {
       timers.forEach(clearTimeout);
+      stop();
       doc.removeEventListener("visibilitychange", onVisible);
     };
   }, [shelf, addonsRound]);
@@ -628,7 +667,25 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
     const onKey = (evt: KeyboardEvent) => {
       const dir = shelfKeyStep(evt);
       const root = titleRef.current?.closest(".vh-root");
-      if (!dir || !root || !root.contains(evt.target as any)) return;
+      if (!root || !root.contains(evt.target as any)) return;
+      if (!dir) {
+        // Along the shelf: its two ends, the next game that starts with a letter, and Delete.
+        if (!plainKey(evt)) return;
+        const covers = root.querySelectorAll<HTMLElement>(".vh-row .vh-cover");
+        const list = gamesRef.current;
+        const at = focusedRef.current === null ? -1 : list.findIndex((g) => g.appid === focusedRef.current);
+        let to = -1;
+        if (evt.key === "Home") to = 0;
+        else if (evt.key === "End") to = covers.length - 1;
+        else if (/^[\p{L}\p{N}]$/u.test(evt.key)) to = nextByLetter(list.map((g) => g.name), at, evt.key);
+        else if (evt.key === "Delete" && list[at]?.steam) askUninstall(list[at].appid);
+        else return;
+        evt.preventDefault();
+        evt.stopPropagation();
+        setKeyboardRef.current(true);
+        if (covers[to]) navFocus(covers[to]);
+        return;
+      }
       evt.preventDefault();
       evt.stopPropagation();
       setKeyboardRef.current(true);
@@ -638,14 +695,14 @@ export function Home({ handedOver }: { handedOver?: boolean }) {
     return () => doc.removeEventListener("keydown", onKey);
   }, []);
 
-  // The mouse on a desktop: hovering selects, the wheel scrolls the row of covers sideways.
+  // The mouse on a desktop: hovering selects, the wheel, anywhere on the home, scrolls the covers sideways.
   useEffect(() => {
     const root = titleRef.current?.closest<HTMLElement>(".vh-root");
     if (!root) return;
     const stop = followMouse(root);
     const onWheel = (e: WheelEvent) => {
-      const row = (e.target as Element | null)?.closest?.<HTMLElement>(".vh-row");
-      if (!row || !root.contains(row) || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const row = root.querySelector<HTMLElement>(".vh-row");
+      if (!row || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       e.preventDefault();
       row.scrollBy({ left: e.deltaY, behavior: "auto" });
     };

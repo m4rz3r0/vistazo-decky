@@ -1,11 +1,13 @@
 import { lang, num, t } from "./i18n";
 import { GemShape } from "./gem";
 import { followMouse } from "./focus";
+import { askUninstall, plainKey } from "./gameActions";
 import { Focusable, Navigation, appDetailsClasses } from "@decky/ui";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AchievementSummary,
   achievementSets,
+  formatSize,
   ProtonTier,
   cachedAchievements,
   cachedProton,
@@ -80,13 +82,6 @@ function ProtonIcon() {
 
 const footerReserve = 44; // Steam's button-hint bar overlays the bottom of the page.
 const ad = appDetailsClasses as Record<string, string>;
-
-export function formatSize(bytes: number): string | null {
-  if (!bytes) return null;
-  const gb = bytes / 1024 ** 3;
-  if (gb >= 1) return `${num(gb, 1)} GB`;
-  return `${num(Math.round(bytes / 1024 ** 2))} MB`;
-}
 
 function formatMinutes(m: number): string {
   if (m < 60) return `${m} min`;
@@ -237,6 +232,11 @@ export const ACTIONS_CSS = `
 }
 /* One that brings its own mark is a square, like the row's controller and settings buttons. */
 .vz-acts-row .vz-act.vz-act-icon { width: 48px; padding: 0; display: flex; align-items: center; justify-content: center; }
+/* Uninstall: as far from Steam's settings button as that one is from the controller's. */
+.vz-act.vz-act-bin {
+  box-sizing: border-box; flex: none; width: 48px; height: 48px; padding: 0; margin-left: 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
 .vz-act-icon svg { width: 26px; height: 26px; display: block; }
 .vz-acts-row.vz-acts-2 .vz-act { max-width: 150px; padding: 0 14px; }
 .vz-acts-row.vz-acts-3 .vz-act { max-width: 136px; padding: 0 12px; font-size: 14px; }
@@ -360,8 +360,22 @@ export const Panel = memo(function Panel({ appid }: { appid: number }) {
   // The mouse on a desktop: hovering the play bar or the panel selects what is under the pointer.
   useEffect(() => {
     const host = root.current?.closest<HTMLElement>("[data-vz-host]");
-    return host ? followMouse(host) : undefined;
+    return host ? followMouse(host, pageOf(host) ?? host) : undefined;
   }, []);
+  // The Delete key uninstalls, as in a list of files; it asks first. From anywhere on the page, not
+  // from a menu or a dialog over it.
+  useEffect(() => {
+    const doc = root.current?.ownerDocument;
+    if (!doc) return;
+    const onKey = (e: KeyboardEvent) => {
+      const page = root.current && pageOf(root.current);
+      if (e.key !== "Delete" || !plainKey(e) || !page?.contains(e.target as Node)) return;
+      e.preventDefault();
+      askUninstall(appid);
+    };
+    doc.addEventListener("keydown", onKey);
+    return () => doc.removeEventListener("keydown", onKey);
+  }, [appid]);
   // Opened, the panel grows past the first screen: scroll just enough to show all of it above
   // Steam's button hints, and go back to where the page was when it is folded again.
   const scrolledFrom = useRef<number | null>(null);

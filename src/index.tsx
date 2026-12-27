@@ -5,9 +5,10 @@ import {
   createReactTreePatcher,
   findInReactTree,
 } from "@decky/ui";
-import { createElement, useEffect, useState } from "react";
+import { cloneElement, createElement, useEffect, useState } from "react";
 import { Panel, RowActions } from "./Panel";
 import { watchHeader } from "./header";
+import { watchMouse } from "./focus";
 import { AddonPage, watchAddonGames } from "./AddonPage";
 import { Addon, openAddons, ownerOf, useAddons } from "./addons";
 import { Home } from "./home/Home";
@@ -18,6 +19,7 @@ import { watchRetroPages } from "./retro";
 import { watchUpdates } from "./update";
 import { installSounds } from "./sounds";
 import { Guard } from "./Guard";
+import { UninstallButton, pageShortcuts } from "./gameActions";
 import { markUnloaded } from "./lifecycle";
 
 const ROUTE = "/library/app/:appid";
@@ -183,6 +185,13 @@ function afterPlayBar(props: any, out: any) {
   const kids: any[] = row.props.children;
   if (!kids.some((c: any) => c?.key === "vistazo-acts"))
     kids.splice(kids.findIndex(isPlayStats), 0, createElement(RowSwitch, { key: "vistazo-acts", appid: props.overview.appid }));
+  // The one that uninstalls it goes last, in the same group as Steam's own small buttons, so left and
+  // right go through the three of them in order; at the end of the row should there be no such group.
+  const group = kids[kids.length - 1];
+  const buttons: any[] = !isPlayStats(group) && Array.isArray(group?.props?.children) ? [...group.props.children] : kids;
+  if (!buttons.some((c: any) => c?.key === "vistazo-bin"))
+    buttons.push(createElement(BinSwitch, { key: "vistazo-bin", appid: props.overview.appid }));
+  if (buttons !== kids) kids[kids.length - 1] = cloneElement(group, undefined, ...buttons);
   return out;
 }
 
@@ -214,6 +223,8 @@ function afterBody(props: any, out: any) {
       key: "vistazo-tabs", own, appid: overview.appid, sticky: !!props.bStickyHeader,
     }, children[idx]);
   }
+  // X and Y for the whole page. An element inside that uses one of them itself keeps it.
+  if (!own && idx >= 0) list.props = { ...list.props, ...pageShortcuts(overview.appid) };
   return out;
 }
 
@@ -304,6 +315,9 @@ function TabsSwitch({ own, appid, sticky, children }: {
 function RowSwitch({ appid }: { appid: number }) {
   return createElement(Guard, { name: "play row", key: appid }, createElement(RowActions, { appid }));
 }
+function BinSwitch({ appid }: { appid: number }) {
+  return createElement(Guard, { name: "uninstall", key: appid }, createElement(UninstallButton, { appid }));
+}
 function afterHome(_: any, out: any) {
   const frame = findInReactTree(out, isHomeFrame);
   if (!frame) missed("home");
@@ -375,6 +389,7 @@ export default definePlugin(() => {
   const closeAddons = openAddons();
   const stopOwn = watchAddonGames((appid) => !!ownerOf(appid));
   const stopHeader = watchHeader();
+  const stopMouse = watchMouse();
   const content = <SettingsPanel />;
   announceHome(Home);
   return {
@@ -392,6 +407,7 @@ export default definePlugin(() => {
       stopRetro();
       stopOwn();
       stopHeader();
+      stopMouse();
       closeAddons();
       routerHook.removePatch(ROUTE, patch);
       routerHook.removePatch(HOME, homePatch);
